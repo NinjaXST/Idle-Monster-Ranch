@@ -7902,10 +7902,13 @@ function monsterDetailHtml(opts) {
     }
     return emojiPrefix + (value != null ? value : "—");
   };
+  // Big icon (Tommy): the compendium species card (speciesView) shows the
+  // monster icon 3× larger (132px) than the standard 44px detail icon.
+  const emojiSize = speciesView ? 132 : 44;
   return `
-    <div class="m-detail">
+    <div class="m-detail${speciesView ? " m-detail-species" : ""}">
       <div class="m-head">
-        <div class="emoji" style="font-size:44px">${opts.emoji}</div>
+        <div class="emoji" style="font-size:${emojiSize}px">${opts.emoji}</div>
         <div class="m-id">
           <div class="m-name">${opts.name}</div>
           <div class="sub">${typeLabelHtml(opts.type, opts.typeLevel, opts.extraTypes)}</div>
@@ -7972,10 +7975,12 @@ function renderCompendium() {
   for (const s of speciesByType()) {
     const card = document.createElement("div");
     card.className = "card";
+    // Type badge on its own line under the name (Tommy) — .comp-type-line.
     card.innerHTML = `
       <div class="emoji">${s.emoji}</div>
       <div class="body">
-        <div class="name">${s.name} <span class="type-badge type-${s.type}">${TYPES[s.type].emoji} ${TYPES[s.type].name}</span></div>
+        <div class="name">${s.name}</div>
+        <div class="comp-type-line"><span class="type-badge type-${s.type}">${TYPES[s.type].emoji} ${TYPES[s.type].name}</span></div>
       </div>`;
     card.addEventListener("click", () => showSpeciesModal(s));
     spList.appendChild(card);
@@ -7997,10 +8002,12 @@ function buildCompendiumContent() {
   for (const s of speciesByType()) {
     const card = document.createElement("div");
     card.className = "card";
+    // Type badge on its own line under the name (Tommy) — .comp-type-line.
     card.innerHTML = `
       <div class="emoji">${s.emoji}</div>
       <div class="body">
-        <div class="name">${s.name} <span class="type-badge type-${s.type}">${TYPES[s.type].emoji} ${TYPES[s.type].name}</span></div>
+        <div class="name">${s.name}</div>
+        <div class="comp-type-line"><span class="type-badge type-${s.type}">${TYPES[s.type].emoji} ${TYPES[s.type].name}</span></div>
       </div>`;
     card.addEventListener("click", () => showSpeciesModal(s));
     spList.appendChild(card);
@@ -8786,6 +8793,11 @@ function renderStarter() {
   const note = $("#starter-note");
   area.innerHTML = "";
   const st = state.starter;
+  // Right-side panel placement (Tommy): on the eggs stage the stats panel
+  // moves to the right of the screen (CSS: #starter-panels.side) so the full
+  // card is visible without scrolling. Other stages keep the old layout.
+  const panelsEl = $("#starter-panels");
+  if (panelsEl) panelsEl.classList.toggle("side", !!(st && st.stage === "eggs"));
   if (!st) return;
   starterBusy = false;
   setStarterTitle(st.stage);

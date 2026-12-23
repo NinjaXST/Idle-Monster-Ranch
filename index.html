@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Luckiest Guy: main-menu title lockup only (Tommy); rest of UI stays on system-ui -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20261222v" />
+  <link rel="stylesheet" href="style.css?v=20261223zi" />
 </head>
 <body>
   <!-- 9:16 portrait frame -->
@@ -132,18 +132,24 @@
       <!-- STARTER CHOICE (new game). Hidden until the How to Play tutorial
            has been cleared — enterGame only reveals it after the steps are done. -->
       <section class="screen hidden hidden-soft" id="screen-starter">
-        <!-- Professor: silent decoration during the starter choice -->
-        <div id="professor" class="professor hidden">
-          <div class="professor-fig" id="professor-fig" aria-hidden="true"></div>
+        <!-- Centered column: professor, title, note and the chest/egg row all
+             stay centered in this zone (Tommy); the stats panel sits beside it. -->
+        <div id="starter-main">
+          <!-- Professor: silent decoration during the starter choice -->
+          <div id="professor" class="professor hidden">
+            <div class="professor-fig" id="professor-fig" aria-hidden="true"></div>
+          </div>
+          <!-- Title changes with the starter stage: "Open your REWARD!" while the
+               chest is locked, "Choose Your Starter!" once the eggs appear
+               (see setStarterTitle in game.js). -->
+          <h2 id="starter-title" style="text-align:center">Open your <span class="starter-reward-rainbow">REWARD</span>!</h2>
+          <div id="starter-note" class="muted small" style="text-align:center"></div>
+          <div id="starter-area"></div>
         </div>
-        <!-- Title changes with the starter stage: "Open your REWARD!" while the
-             chest is locked, "Choose Your Starter!" once the eggs appear
-             (see setStarterTitle in game.js). -->
-        <h2 id="starter-title" style="text-align:center">Open your <span class="starter-reward-rainbow">REWARD</span>!</h2>
-        <div id="starter-note" class="muted small" style="text-align:center"></div>
-        <div id="starter-area"></div>
-        <!-- Bottom stats panel: replacing the old popup. Tapping an egg (or a
-             hatched monster) shows its stats here; tap between eggs to switch. -->
+        <!-- Stats panel: tapping an egg (or a hatched monster) shows its stats
+             here; tap between eggs to switch. On the eggs stage it moves to
+             the RIGHT and takes all the width left of the centered column
+             (see #screen-starter #starter-panels.side in style.css). -->
         <div id="starter-panels" class="hidden"></div>
       </section>
 

@@ -1,5 +1,5 @@
 /* ============================================================
-   Idle Monster Ranch — 9:16 portrait layout
+   Idle Monster Ranch — 16:9 landscape layout (PC)
    ============================================================ */
 
 :root {
@@ -42,25 +42,28 @@ html, body {
   background: #000;
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  /* Mobile scaling: viewport-proportional base with px floor/cap.
-     On a 390px phone this is 34px (the old fixed size); smaller phones
-     shrink toward the floor, large screens cap at the PC size. */
+  /* Landscape (PC): the clamp's px cap (34px) is reached at a 390px-wide
+     viewport and holds for every larger screen — the landscape frame is
+     always wider than that, so desktop text sits at the cap exactly as
+     before. Kept unchanged from the portrait build. */
   font-size: clamp(16px, 8.7179vw, 34px);
   line-height: 1.45;
   overscroll-behavior: none;
 }
 
-/* 9:16 portrait frame — full height, width capped so it stays portrait */
+/* 16:9 landscape frame — full width, height capped so it stays landscape
+   (letterboxed with black bars above/below or beside the frame). */
 #app {
   position: relative;
   container-type: inline-size;   /* establishes the containing block so the
      full-frame menu can stretch over the top bar and tab bar via
      position: absolute, AND lets the title lockup size off the FRAME
      width (cqw) instead of the viewport (Tommy's mobile bug) */
-  margin: 0 auto;
+  margin: auto;
   height: 100dvh;
   width: 100%;
-  max-width: min(100vw, calc(100dvh * 9 / 16));
+  max-width: calc(100dvh * 16 / 9);
+  max-height: calc(100vw * 9 / 16);
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, var(--bg), var(--bg2));
@@ -327,6 +330,16 @@ html, body {
    LEFT, all 9 resistances on the RIGHT; muted footer below. */
 .m-detail { margin-top: 4px; }
 .m-head { display: flex; align-items: center; gap: 12px; }
+/* Compendium species card (Tommy): the head icon is 3x larger (132px, set
+   inline in monsterDetailHtml) — align-self:center keeps the bigger icon
+   vertically centred beside the name/type/HP block regardless of its height. */
+.m-detail-species .m-head .emoji { align-self: center; }
+
+/* Compendium cards (Tommy): the type badge sits on its own line under the
+   monster name (menu view + in-game popup), instead of trailing it inline.
+   (The landscape 8-column grid restates the margin below; portrait keeps 4px.) */
+.comp-type-line { margin-top: 4px; }
+.comp-type-line .type-badge { margin-left: 0; }
 .m-id { flex: 1; min-width: 0; }
 .m-name { font-weight: 700; font-size: clamp(18.6px, 7.6923vw, 30px); }
 .m-level { color: var(--muted); font-weight: 600; }
@@ -1951,8 +1964,9 @@ html, body {
   width: 100%;
 }
 .professor-fig {
-  width: 132px;
-  height: 146px;
+  /* 3x the size (Tommy): 132x146 -> 396x438 */
+  width: 396px;
+  height: 438px;
   filter: drop-shadow(0 4px 10px rgba(0,0,0,.4));
   animation: professor-idle 3s ease-in-out infinite;
 }
@@ -2027,10 +2041,20 @@ html, body {
   justify-content: center;
   text-align: center;
   min-height: 60vh;
-  /* Stacking context so the "behind" gacha overlay (z-index 1) sits under
-     the chest/eggs but above the page background during the opening. */
+  /* Stretch (Tommy): on the eggs stage the section fills the whole
+     scrollable screen, so the absolutely-positioned right-side stat panel's
+     bottom:20px lands near the bottom of the SCREEN instead of at the
+     bottom of the short centered column. (:has keeps the chest stage and
+     every other screen untouched.) */
   position: relative;
   z-index: 2;
+}
+#screen-starter:has(#starter-panels.side) {
+  /* #screen-root is a block scroll container, so flex-grow can't stretch
+     this section — a percentage min-height does (it resolves against the
+     screen-root's content height and still grows past it for tall content). */
+  min-height: 100%;
+  box-sizing: border-box;
 }
 
 .chest-btn {
@@ -2177,6 +2201,104 @@ html, body {
   display: block !important;
   visibility: hidden;
 }
+/* ---------- Right-side stats panel (starter choice, Tommy) ----------
+   Tommy's sketch: the professor, title and the 3 starter monsters stay
+   centered ON THE SCREEN (blank space to their left), and the stat block is
+   a tall panel pinned to the RIGHT edge — it starts exactly where the
+   centered egg row ends (16px clear), so the two never touch. The panel is
+   absolutely positioned over the screen's right side and scrolls internally
+   when its content is taller. The .side class is toggled in renderStarter
+   (game.js) only on the eggs stage; the chest stage keeps the old centered
+   layout. */
+#starter-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+/* #starter-area holds the egg row — it must pass the screen width down so
+   the row's percentage max-width resolves against the screen, not 0. */
+#starter-main #starter-area {
+  width: 100%;
+}
+/* The stat block: a tall panel pinned to the RIGHT edge of the screen
+   (Tommy's sketch). It is as wide as it can go without touching the 3
+   centered monsters: the egg row keeps its natural 352px width and stays
+   screen-centered (right edge at 50% + 176px), so the panel starts 16px
+   beyond that. On narrow screens the row shrinks (its eggs flex down) and
+   the panel follows via the same formula, with small floors so nothing
+   collapses. */
+#screen-starter #starter-panels.side {
+  position: absolute;
+  top: 12px;
+  right: 14px;   /* = the screen-root's 14px side padding */
+  /* Height = the full scrollable screen (Tommy): the panel is as TALL as
+     the player can scroll, so the green "Keep" button sits at the bottom
+     of the panel and is reachable without scrolling the PAGE — the panel
+     itself scrolls internally if the card is taller. bottom:auto keeps it
+     anchored to the screen-root's full scroll height, not just the first
+     viewport. */
+  bottom: 20px;  /* = the screen-root's bottom padding */
+  /* Width (Tommy): 10% narrower than the original max(150px, calc(50% -
+     206px)). The extra calc() term keeps the whole expression shrinkable
+     (max() can't be multiplied); with right:14px pinned, the width loss
+     comes off the LEFT edge. The 150px floor is left unshrunk so the panel
+     never collapses on very narrow screens. */
+  width: max(150px, calc((50% - 206px) * 0.9));
+  max-width: none;
+  margin-top: 0;
+  /* Stretch (Tommy): the panel's bottom edge extends down toward the
+     bottom of the screen. #screen-starter stretches on the eggs stage and
+     the panel fills it between the top/bottom insets; if the card is
+     taller than the panel the panel still scrolls internally. */
+  height: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* Keep button placement (Tommy): the stat card sizes to its CONTENT (no
+   min-height:100%) so the green "Keep <monster>" button — a sibling right
+   after the card — sits directly under the last stat line (the Looting /
+   Psychic row) instead of being pushed to the bottom of the stretched
+   panel. The gold border is on the panel itself, so it still stretches to
+   near the screen bottom; only empty space remains below the button.
+   The card keeps its natural block layout (no flex column). */
+/* Bigger monster icon (Tommy): in the starter stat panel only, the head
+   emoji is 4.5x the shared monsterDetailHtml size (44px inline -> 198px:
+   first 3x, then another 1.5x). Scoped to #starter-panels.side so the
+   compendium / hatch / monster-modal cards keep their normal icon. */
+#screen-starter #starter-panels.side .m-head .emoji {
+  font-size: 198px !important; /* beats the inline font-size:44px in monsterDetailHtml */
+}
+/* The egg row: single line, natural 352px width, screen-centered — but it
+   shrinks on narrow screens so its right edge never reaches the panel.
+   (#starter-area passes the screen width down; see above.) */
+#screen-starter:has(#starter-panels.side) .starter-egg-row {
+  flex-wrap: nowrap;
+  /* The row keeps its natural 352px width (flex-basis:auto = content) and
+     stays screen-CENTERED; on narrow screens max-width shrinks it so its
+     right edge never reaches the panel. (100% resolves against
+     #starter-area = the screen width.) */
+  max-width: max(240px, calc(100% - 222px));
+  flex: 0 1 auto;
+  align-self: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+#screen-starter:has(#starter-panels.side) .starter-egg {
+  flex: 0 1 108px;
+  min-width: 0;
+}
+/* The title/note/professor stay clear of the panel: cap their width to the
+   space left of the EGG ROW's right edge (50% + 176px from center),
+   centered — they never run under the panel. */
+#screen-starter:has(#starter-panels.side) #starter-title,
+#screen-starter:has(#starter-panels.side) #starter-note,
+#screen-starter:has(#starter-panels.side) #professor {
+  max-width: calc(100% - 352px);
+}
+/* The side panel keeps the SAME font sizes as every other stat card — no
+   shrinking (Tommy). The panel is tall (full scrollable screen) so the
+   Keep button is reachable by scrolling the panel itself if needed. */
 #starter-panels .stat-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -2923,6 +3045,13 @@ html, body {
 #screen-menu .card .emoji {
   background: rgba(255, 255, 255, .12);
 }
+
+/* Save-slot cards narrower (Tommy): the slot list was 40% too wide —
+   reduced by 40%, taken from each side equally (20% per side), centred. */
+#menu-slots #slot-list { width: 60%; margin-left: auto; margin-right: auto; }
+/* Dev Mode / Back buttons shrink to the same size as the slot-card
+   buttons (Tommy) instead of stretching full-width. */
+#menu-slots > .btn.wide { align-self: center; width: auto; }
 
 .slot-card { align-items: stretch; border: 3px solid var(--gold); }
 #screen-menu .slot-card { border-color: var(--gold); }
@@ -4062,7 +4191,8 @@ html, body {
 }
 #mutation-hero-emoji {
   display: inline-block;
-  font-size: clamp(46.2px, 19.5349vw, 84px);
+  /* 2.5x size (Tommy): 46.2→115.5px, 19.5349vw→48.8373vw, 84→210px. */
+  font-size: clamp(115.5px, 48.8373vw, 210px);
   line-height: 1.2;
   cursor: pointer;
   border: 3px solid var(--gold);
@@ -4373,10 +4503,52 @@ html, body {
   75% { transform: rotate(6deg); }
 }
 
-/* ---------- Wide screens: keep portrait feel ---------- */
-@media (min-aspect-ratio: 9/16) {
-  body { display: flex; justify-content: center; }
+/* ---------- Wide screens: centre the landscape frame ---------- */
+@media (min-aspect-ratio: 16/9) {
+  body { display: flex; align-items: center; justify-content: center; }
 }
+
+/* ---------- Compendium: 8-column grid (Tommy) ----------
+   The 16:9 landscape frame is wide, so the compendium species lists
+   (menu view + in-game popup) cut into 8 columns instead of one
+   full-width row per monster. Scoped to the two compendium views so
+   every other .card-list keeps its single-column layout. Portrait
+   screens stay one column. */
+#menu-compendium .card-list,
+#compendium-modal-body .card-list {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+}
+/* Narrow tiles: compact emoji / name / badge, all centred. */
+#menu-compendium .card-list .card,
+#compendium-modal-body .card-list .card {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  padding: 8px 4px;
+}
+#menu-compendium .card-list .card .body,
+#compendium-modal-body .card-list .card .body { flex: 0 0 auto; }
+/* Smaller name/badge so eight tiles fit the frame width; the icon is 2x
+   (Tommy): 68px tile with a doubled emoji size. */
+#menu-compendium .card-list .card .emoji { width: 68px; height: 68px; font-size: clamp(44px, 9vw, 72px); border-radius: 14px; }
+#compendium-modal-body .card-list .card .emoji { width: 68px; height: 68px; font-size: clamp(44px, 9vw, 72px); border-radius: 14px; }
+/* Bigger name + element-tag fonts (Tommy): roughly 1.5x the tile sizes. */
+#menu-compendium .card-list .card .name { font-size: clamp(18px, 3vw, 27px); }
+#compendium-modal-body .card-list .card .name { font-size: clamp(18px, 3vw, 27px); }
+/* Type badge: bigger (Tommy); ellipsis still guards very narrow tiles. */
+#menu-compendium .card-list .type-badge,
+#compendium-modal-body .card-list .type-badge {
+  font-size: clamp(15px, 2.4vw, 21px);
+  padding: 3px 8px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.comp-type-line { margin-top: 0; }
 
 /* ============================================================
    Mobile menu shrink (Tommy): the main menu (title, buttons and
@@ -4437,6 +4609,38 @@ html, body {
     margin: -12px -14px 0;
     padding: 22px 60px 4px;
   }
+  /* Portrait phones: the compendium stays one full-width card per row —
+     undo the landscape 4-column grid for these views. */
+  #menu-compendium .card-list,
+  #compendium-modal-body .card-list {
+    display: flex;
+    flex-direction: column;
+  }
+  #menu-compendium .card-list .card,
+  #compendium-modal-body .card-list .card {
+    flex-direction: row;
+    text-align: left;
+  }
+  #menu-compendium .card-list .card .body,
+  #compendium-modal-body .card-list .card .body { flex: 1 1 auto; }
+  /* Undo the 8-column tile sizing: full-width rows with the phone-compact
+     badge/name/badge sizes. */
+  #menu-compendium .card-list .card,
+  #compendium-modal-body .card-list .card { gap: 8px; padding: 7px 10px; }
+  #menu-compendium .card-list .type-badge,
+  #compendium-modal-body .card-list .type-badge {
+    font-size: clamp(12.88px, 5.3334vw, 20.8px);
+    padding: 3px 10px;
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .comp-type-line { margin-top: 4px; }
+  /* Menu compendium: keep the phone-compact emoji/name sizes (2x bigger
+     icon applies here too: 76px tile). */
+  #menu-compendium .card-list .card .emoji { width: 76px; height: 76px; font-size: clamp(48px, 25.641vw, 88px); }
+  #compendium-modal-body .card-list .card .emoji { width: 76px; height: 76px; font-size: clamp(48px, 25.641vw, 88px); }
+  #menu-compendium .card-list .card .name { font-size: clamp(15px, 8.2051vw, 24px); }
 }
 /* ============================================================
    Mobile text shrink (Tommy): general in-game text renders TOO BIG
@@ -4975,3 +5179,137 @@ html, body {
   font-weight: 800;
   font-size: clamp(14.88px, 6.1538vw, 24px); }
 }
+
+/* ============================================================
+   16:9 landscape layout (PC, Tommy): the game reframed from a
+   9:16 portrait phone layout to a 16:9 letterboxed landscape
+   frame. Everything below re-purposes the EXISTING UI pieces
+   into two-column arrangements so the horizontal space is used;
+   no component is redesigned. Scoped under #app.
+   ============================================================ */
+
+/* --- Main menu: the title lockup was absolutely pinned ~13% from the
+   top of the TALL portrait frame; on the short landscape frame it
+   collides with the centred button block. In landscape it goes back
+   into normal flow (title above the buttons, whole group centred).
+   The mobile portrait media block still owns phone-sized screens. --- */
+#app:has(#screen-menu:not(.hidden)) #menu-main .menu-title {
+  position: static;
+  margin-top: 2vh;
+  margin-bottom: 18px;
+}
+
+/* --- Generic screens (Ranch / Upgrades / Dev training): the card
+   list becomes a 2-column grid — cards keep their exact design. --- */
+#app:has(#screen-ranch:not(.hidden)) #monster-list,
+#app:has(#screen-upgrades:not(.hidden)) #upgrade-list,
+#app:has(#screen-dev-training:not(.hidden)) #dev-training-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+/* --- Breed: the picker panel spans the top (its Parent A + B slots
+   sit side by side), the candidate list becomes a 2-column grid, and
+   the egg nest stays at the bottom. --- */
+#app:has(#screen-breed:not(.hidden)) #breed-candidates {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+/* --- Quest lobby: dungeon map on the left, champion picker on the
+   right (headings and cards keep their design) --- */
+#app:has(#expedition-lobby:not(.hidden)) #expedition-lobby {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  grid-template-areas:
+    "quests      champion"
+    "dungeons    candidates"
+    "dungeonmap  candidates"
+    "start       candidates";
+  column-gap: 16px;
+  align-items: start;
+}
+#expedition-lobby > h2 { grid-area: quests; }
+#expedition-lobby > h3:first-of-type { grid-area: dungeons; }
+#expedition-lobby #dungeon-map { grid-area: dungeonmap; }
+#expedition-lobby > h3:last-of-type { grid-area: champion; }
+#expedition-lobby #party-candidates { grid-area: candidates; }
+#expedition-lobby #btn-start-expedition { grid-area: start; }
+
+/* --- Battle: arena + move buttons in the left/main column, the
+   Battle Log pinned in the right column (was: log pinned below the
+   arena in portrait). The scrollable top part keeps its design. --- */
+/* Shared combat-column width (Tommy): the Moves box and the Battle Log are
+   the SAME width. 32cqw mirrors the log column's old "flex: 0 0 32%" share,
+   clamped to the old 240–420px range; cqw resolves against #app (the
+   inline-size container) so BOTH columns get the exact same value. */
+#app:has(#battle-view:not(.hidden)) {
+  --combat-col-w: clamp(240px, 32cqw, 420px);
+}
+#app:has(#battle-view:not(.hidden)) .battle-scroll-top {
+  order: 1;
+  overflow-y: auto;   /* keeps the portrait build's internal-scroll fallback
+                        if the grid content outgrows the frame height */
+}
+#app:has(#battle-view:not(.hidden)) .battle-log-section {
+  order: 2;
+  margin-top: 0;
+  padding-top: 0;
+  flex: 0 0 var(--combat-col-w);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#app:has(#battle-view:not(.hidden)) .battle-log-section .log {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  /* Smaller entries (Tommy): the right-hand log column is narrow, so the
+     base 30px-capped clamp overflowed — entries get a smaller clamp
+     (~22px cap) while keeping the same 1.5 line-height look. */
+  font-size: clamp(13.6px, 5.641vw, 22px);
+}
+/* The battle content row (Tommy): stage header + progress dots span the
+   top, MOVE BUTTONS on the left, the arena (the two fighting monsters)
+   in the middle, log column to the right of both. .battle-scroll-top
+   becomes the grid; #battle-view lays the two columns side by side. */
+#app:has(#battle-view:not(.hidden)) #battle-view {
+  flex-direction: row;
+  gap: 14px;
+  padding: 0 2px;
+}
+#app:has(#battle-view:not(.hidden)) .battle-scroll-top {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  /* Moves column = Battle Log width (Tommy): the first track uses the SAME
+     shared --combat-col-w as the log column, so the Moves box and the Battle
+     Log are exactly the same width; the arena takes the remaining space. */
+  grid-template-columns: var(--combat-col-w) 1fr;
+  /* Rows: the dungeon-title header + progress dots are PINNED at the top
+     (just under the top bar, Tommy); the arena row soaks up the remaining
+     space with the arena anchored at its TOP — the two monsters sit at
+     the center-top of the screen (Tommy). */
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "header  header"
+    "progress progress"
+    "moves   arena";
+  column-gap: 14px;
+  align-items: start;
+}
+#app:has(#battle-view:not(.hidden)) .battle-stage-header { grid-area: header; }
+#app:has(#battle-view:not(.hidden)) .battle-progress { grid-area: progress; }
+#app:has(#battle-view:not(.hidden)) .battle-arena { grid-area: arena; align-self: start; }
+#app:has(#battle-view:not(.hidden)) .battle-controls { grid-area: moves; align-self: start; }
+
+/* Move buttons: 2-column grid becomes 1 column — each button is
+   taller in landscape (name / tags / meta line stay stacked the
+   same). The ".Moves" + "Battle Log" titles lose their portrait
+   half-width centring (the grid columns are different widths). */
+#app:has(#battle-view:not(.hidden)) .move-grid { grid-template-columns: 1fr; }
+#app:has(#battle-view:not(.hidden)) .move-title,
+#app:has(#battle-view:not(.hidden)) .battle-log-title { width: auto; }
+
