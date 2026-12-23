@@ -53,8 +53,10 @@ html, body {
 /* 9:16 portrait frame — full height, width capped so it stays portrait */
 #app {
   position: relative;
-  /* establishes the containing block so the full-frame menu can
-     stretch over the top bar and tab bar via position: absolute */
+  container-type: inline-size;   /* establishes the containing block so the
+     full-frame menu can stretch over the top bar and tab bar via
+     position: absolute, AND lets the title lockup size off the FRAME
+     width (cqw) instead of the viewport (Tommy's mobile bug) */
   margin: 0 auto;
   height: 100dvh;
   width: 100%;
@@ -2614,8 +2616,10 @@ html, body {
   font-family: 'Luckiest Guy', system-ui, sans-serif;  /* title lockup only (Tommy) */
   font-weight: 400;                /* Luckiest Guy ships in a single weight */
   /* Effective headline size is set by #menu-main .menu-title further down
-     (ID specificity wins over this class rule) — do NOT size it here. */
-  font-size: clamp(55px, 23.2558vw, 100px);
+     (ID specificity wins over this class rule) — do NOT size it here.
+     Original fixed size kept — this rule is overridden anyway; the mobile
+     scaling lives in the #menu-main .menu-title ID rule below. */
+  font-size: 100px;
   letter-spacing: .02em;           /* reduced from .05em so MUTATIONS stays compact */
   margin-right: -.02em;            /* compensate trailing letter-space so lines stay centered */
   white-space: nowrap;
@@ -2628,7 +2632,7 @@ html, body {
 }
 .menu-title-stacked .mt-line { display: block; }
 .menu-title-stacked .mt-amp {
-  font-size: clamp(30.8px, 13.0233vw, 56px);                 /* scaled up with the 140px headline lines */
+  font-size: 56px;                 /* original fixed size — "and" tracks the lockup via its own rule below */
   margin: 2px 0;
   color: #fff;                      /* white fill + outline (Tommy) */
   font-family: 'Luckiest Guy', system-ui, sans-serif;  /* same face as the lockup (Tommy) */
@@ -2737,9 +2741,24 @@ html, body {
 #menu-main .menu-title {
   /* 100px puts MONSTERS at ~70% of the 9:16 frame width (Tommy's spec).
      NOTE: this ID-scoped rule OVERRIDES .menu-title-stacked's font-size
-     (higher specificity) — the headline size must be set HERE. */
-  font-size: clamp(55px, 23.2558vw, 100px);
+     (higher specificity) — the headline size must be set HERE.
+     "and" scales with the lockup (original ratio 56/100). */
+  font-size: 100px;
   margin: 0 0 22px;
+}
+#menu-main .menu-title .mt-amp { font-size: 56px; }
+
+/* Mobile scaling for the title lockup ONLY (Tommy's bug: the vw-based
+   clamp made MONSTERS/MUTATIONS overflow the letterboxed phone frame and
+   cover the Start Game button). On phones #app is narrower than the
+   viewport, so viewport units over-size the title. Frame-proportional
+   sizing (cqw — #app is the inline-size container) restores the original
+   look: the lockup is ~70% of the FRAME width at any screen size, which
+   equals the old 100px-on-desktop / no-overflow-on-phone behaviour.
+   The 55px floor keeps it legible on tiny screens. */
+@supports (width: 1cqw) {
+  #menu-main .menu-title { font-size: clamp(55px, 17.2cqw, 100px); }
+  #menu-main .menu-title .mt-amp { font-size: clamp(30.8px, 9.63cqw, 56px); }
 }
 #menu-main .menu-actions {
   width: 100%;
