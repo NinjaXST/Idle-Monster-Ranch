@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Monsters & Mutations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Luckiest Guy: main-menu title lockup only (Tommy); rest of UI stays on system-ui -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" />
+  <link rel="stylesheet" href="style.css?v=20261222v" />
+</head>
+<body>
+  <!-- 9:16 portrait frame -->
+  <div id="app">
+
+    <!-- Top bar -->
+    <header id="topbar">
+      <div class="top-left">
+        <span class="logo">Monsters & Mutations</span>
+      </div>
+      <div class="top-right">
+        <!-- No gold counter in the top bar at all (Tommy): no 🪙 icon and no
+             "0" — gold is shown where it is spent (breed/upgrade/release). -->
+        <!-- DNA counter (Tommy): DNA is the main currency. The chip appears
+             in the top bar the first time the player acquires DNA (looting a
+             defeated monster) and stays visible from then on. -->
+        <span id="dna-counter" class="dna-chip hidden" title="DNA">🧬 <b id="dna-count">0</b></span>
+        <button id="btn-compendium-in-game" class="btn small-btn" title="Compendium">📖</button>
+        <button id="btn-menu" class="btn small-btn" title="Main menu">☰</button>
+      </div>
+    </header>
+
+    <!-- Screens -->
+    <main id="screen-root">
+
+      <!-- MAIN MENU -->
+      <section class="screen hidden" id="screen-menu">
+        <div class="menu-scene" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="cloud c1"></div>
+          <div class="cloud c2"></div>
+          <div class="cloud c3"></div>
+          <div class="peaks"></div>
+          <div class="hill hill-back"></div>
+          <div class="hill hill-front"></div>
+          <div class="meadow"></div>
+          <span class="decor barn">🏡</span>
+          <span class="decor tree tree-a">🌳</span>
+          <span class="decor tree tree-b">🌲</span>
+          <span class="decor egg egg-a">🥚</span>
+          <span class="decor lamp" aria-hidden="true"></span>
+          <span class="decor egg egg-b">🥚</span>
+          <span class="decor flower">🌼</span>
+          <span class="decor flower f2">🌷</span>
+          <div class="fence"></div>
+        </div>
+        <div class="menu-content">
+          <!-- Title screen: title slightly above center + menu options -->
+          <div id="menu-main">
+            <div class="menu-title menu-title-stacked"><span class="mt-line">MONSTERS</span><span class="mt-line mt-amp">and</span><span class="mt-line mt-rainbow-wrap"><span class="mt-rainbow"><span class="mt-ch">M</span><span class="mt-ch">U</span><span class="mt-ch">T</span><span class="mt-ch">A</span><span class="mt-ch">T</span><span class="mt-ch">I</span><span class="mt-ch">O</span><span class="mt-ch">N</span><span class="mt-ch">S</span></span></span></div>
+            <div class="menu-actions">
+              <button id="btn-new-game" class="btn primary wide">🎮 Start Game</button>
+              <button id="btn-compendium" class="btn wide">📖 Compendium</button>
+              <button id="btn-settings" class="btn wide">⚙️ Settings</button>
+            </div>
+          </div>
+          <!-- Settings (reached via the menu) -->
+          <div id="menu-settings" class="hidden">
+            <div class="menu-title">⚙️ Settings</div>
+            <div class="settings-row">
+              <label class="settings-label" for="volume-slider">🔊 Volume</label>
+              <div class="settings-slider">
+                <input type="range" id="volume-slider" min="0" max="100" step="5" value="70" aria-label="Sound volume">
+                <span id="volume-value" class="muted small">70%</span>
+              </div>
+            </div>
+            <div class="settings-row">
+              <label class="settings-label" for="btn-mute">Mute sound effects</label>
+              <button id="btn-mute" class="switch" role="switch" aria-checked="false" aria-label="Mute sound effects"></button>
+            </div>
+            <div class="muted small" style="margin-top:10px">Settings are saved on this device and apply to all save slots.</div>
+            <button id="btn-settings-back" class="btn wide" style="margin-top:16px">← Back</button>
+          </div>
+          <!-- Compendium (reached via the menu): a library of every monster -->
+          <div id="menu-compendium" class="hidden">
+            <!-- Pinned top bar: the Red X stays visible while the list scrolls
+                 (Tommy) — only the species list below it scrolls. -->
+            <div class="compendium-topbar">
+              <button id="btn-compendium-close" class="btn close-x" title="Close" aria-label="Close compendium">✕</button>
+              <div class="menu-title">📖 Compendium</div>
+            </div>
+            <h3>Monsters</h3>
+            <div id="compendium-species" class="card-list"></div>
+          </div>
+          <!-- Save-slot selection (reached via New Game) -->
+          <div id="menu-slots" class="hidden">
+            <div class="menu-title">Monsters & Mutations</div>
+            <h2>Choose a save slot</h2>
+            <div id="slot-list" class="card-list"></div>
+            <!-- Dev mode (Tommy): sits under the save-slot list (i.e. under
+                 Save 3). Opens the #menu-dev submenu. -->
+            <button id="btn-dev-mode" class="btn wide" style="margin-top:16px">🛠️ Dev Mode</button>
+            <button id="btn-menu-back" class="btn wide" style="margin-top:16px">← Back</button>
+          </div>
+          <!-- Dev mode submenu (reached via the Dev Mode button on the
+               save-slot screen) -->
+          <div id="menu-dev" class="hidden">
+            <div class="menu-title">🛠️ Dev Mode</div>
+            <button id="btn-dev-quick-start" class="btn primary wide">⚡ Quick Start</button>
+            <!-- Mutation Shop (Tommy): pick one of 3 random monsters, then jump
+                 straight into the Mutation Lab after the Training Slime with
+                 100 DNA. -->
+            <button id="btn-dev-mutation-shop" class="btn wide" style="margin-top:16px">🧪 Mutation Shop</button>
+            <!-- Loot (Tommy): pick one of 3 random monsters, then jump straight
+                 to the looting roll screen for the Training Slime in the
+                 tutorial dungeon. -->
+            <button id="btn-dev-loot" class="btn wide" style="margin-top:16px">🎁 Loot</button>
+            <!-- Loot 2 (Tommy): pick one of 3 random monsters, then jump
+                 straight to the looting roll screen for the Training Piñata
+                 (stage 2) in the tutorial dungeon. -->
+            <button id="btn-dev-loot-2" class="btn wide" style="margin-top:16px">🎁 Loot 2</button>
+            <!-- Training Dummy (Tommy): opens a compendium-style species
+                 picker; clicking any monster starts a fight against the
+                 Training Slime with a freshly created monster of that species. -->
+            <button id="btn-dev-training-dummy" class="btn wide" style="margin-top:16px">🥊 Training Dummy</button>
+            <button id="btn-dev-back" class="btn wide" style="margin-top:16px">← Back</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STARTER CHOICE (new game). Hidden until the How to Play tutorial
+           has been cleared — enterGame only reveals it after the steps are done. -->
+      <section class="screen hidden hidden-soft" id="screen-starter">
+        <!-- Professor: silent decoration during the starter choice -->
+        <div id="professor" class="professor hidden">
+          <div class="professor-fig" id="professor-fig" aria-hidden="true"></div>
+        </div>
+        <!-- Title changes with the starter stage: "Open your REWARD!" while the
+             chest is locked, "Choose Your Starter!" once the eggs appear
+             (see setStarterTitle in game.js). -->
+        <h2 id="starter-title" style="text-align:center">Open your <span class="starter-reward-rainbow">REWARD</span>!</h2>
+        <div id="starter-note" class="muted small" style="text-align:center"></div>
+        <div id="starter-area"></div>
+        <!-- Bottom stats panel: replacing the old popup. Tapping an egg (or a
+             hatched monster) shows its stats here; tap between eggs to switch. -->
+        <div id="starter-panels" class="hidden"></div>
+      </section>
+
+      <!-- RANCH -->
+      <section class="screen" id="screen-ranch">
+        <h2>Your Monsters</h2>
+        <div id="capacity-note" class="muted small"></div>
+        <div id="monster-list" class="card-list"></div>
+      </section>
+
+      <!-- BREEDING -->
+      <section class="screen hidden" id="screen-breed">
+        <h2>Breeding Hut</h2>
+        <div id="breed-info" class="panel muted small"></div>
+        <div id="breed-picker">
+          <div class="panel">
+            <div class="picker-row">
+              <div class="picker-slot" id="slot-a">Parent A<br/><span class="muted">tap a monster</span></div>
+              <div class="picker-x">＋</div>
+              <div class="picker-slot" id="slot-b">Parent B<br/><span class="muted">tap a monster</span></div>
+            </div>
+            <div class="picker-actions">
+              <button id="btn-breed" class="btn primary">Breed (🪙 50)</button>
+            </div>
+          </div>
+          <h3>Pick two monsters</h3>
+          <div id="breed-candidates" class="card-list"></div>
+        </div>
+        <!-- Egg nest: near the bottom of the Breed tab -->
+        <div id="egg-nest-panel">
+          <h3 id="egg-nest-label">Egg Nest</h3>
+          <div id="egg-nest" class="egg-nest"></div>
+          <div class="muted small">Eggs incubate over time. Tap a ready egg to open it.</div>
+        </div>
+      </section>
+
+      <!-- EXPEDITION -->
+      <section class="screen hidden" id="screen-expedition">
+        <div id="expedition-lobby">
+        <!-- Quest tab: a map of dungeons/adventures. Switch between them,
+             unlock more as the game progresses. Only the first is open. -->
+          <h2>Quests</h2>
+          <h3>Dungeons</h3>
+
+          <!-- Dungeon switcher: unlocked dungeons are tappable, the rest locked -->
+          <div id="dungeon-map" class="dungeon-map"></div>
+
+          <h3>Choose your monster</h3>
+          <div id="party-candidates" class="card-list"></div>
+          <button id="btn-start-expedition" class="btn primary wide">Choose a champion to begin</button>
+        </div>
+
+        <div id="battle-view" class="hidden">
+          <!-- Everything above the battle log (stage header, progress dots,
+               arena, move buttons) scrolls together in this wrapper; the log
+               itself is pinned to the bottom of the battle view. -->
+          <div class="battle-scroll-top">
+          <div id="battle-stage-header" class="battle-stage-header muted small"></div>
+          <div class="battle-progress" id="battle-progress"></div>
+          <div class="battle-arena screen-battle">
+            <!-- Turn banner: at the start of each turn, a gold-bordered
+                 "Turn N" pops up near the center of the arena; once it fades
+                 out, the player's energy row flashes gold (the energy is
+                 stored underneath the flash). -->
+            <div id="turn-banner" class="hidden" aria-live="polite">
+              <div class="turn-banner-text" id="turn-banner-text">Turn 1</div>
+            </div>
+            <div class="combatant player-side" id="player-combatant" role="button" tabindex="0" title="Tap to view stats">
+              <div class="sprite" id="player-sprite">🐣</div>
+              <div class="cname" id="player-name">You</div>
+              <div class="meta-row" id="player-meta"></div>
+              <div class="hpbar"><div class="hpfill" id="player-hp"></div></div>
+              <div class="muted small" id="player-hp-text"></div>
+              <div class="status-row" id="player-status"></div>
+              <div class="energy-row" id="player-energy"></div>
+            </div>
+            <div class="vs">VS</div>
+            <div class="combatant enemy-side" id="enemy-combatant" role="button" tabindex="0" title="Tap to view stats">
+              <div class="sprite" id="enemy-sprite">👾</div>
+              <div class="cname" id="enemy-name">Enemy</div>
+              <div class="meta-row" id="enemy-meta"></div>
+              <div class="hpbar"><div class="hpfill" id="enemy-hp"></div></div>
+              <div class="muted small" id="enemy-hp-text"></div>
+              <div class="status-row" id="enemy-status"></div>
+              <div class="energy-row" id="enemy-energy"></div>
+            </div>
+          </div>
+          <div class="battle-controls">
+            <h3 class="move-title" id="move-title"></h3>
+            <div id="move-buttons" class="move-grid"></div>
+          </div>
+          </div>
+          <!-- Combat log pinned near the BOTTOM of the battle view, below the
+               move buttons, so the arena stays visible while the log grows. -->
+          <div class="battle-log-section">
+            <h3 class="battle-log-title">Battle Log</h3>
+            <div id="battle-log" class="panel log"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UPGRADES -->
+      <section class="screen hidden" id="screen-upgrades">
+        <h2>Ranch Upgrades</h2>
+        <div id="upgrade-list" class="card-list"></div>
+      </section>
+
+      <!-- DEV TRAINING PICKER (Tommy): a compendium-style screen for just the
+           monsters (no stats popup — clicking a card goes straight into
+           combat). Reached from Dev Mode → Training Dummy. Clicking a species
+           creates a monster of it and fights the Training Slime. -->
+      <section class="screen hidden" id="screen-dev-training">
+        <div class="menu-title">🥊 Training Dummy</div>
+        <div class="muted small" style="text-align:center;margin-bottom:8px">Pick a monster to train against the Training Slime.</div>
+        <div id="dev-training-list" class="card-list"></div>
+        <button id="btn-dev-training-back" class="btn wide" style="margin-top:16px">← Back to menu</button>
+      </section>
+
+    </main>
+
+    <!-- Bottom navigation — only the Quest tab is shown; Ranch/Breed/Build are hidden -->
+    <nav id="tabbar">
+      <button class="tab active" data-screen="expedition">⚔️<span>Quest</span></button>
+      <button class="tab hidden" data-screen="ranch">🏡<span>Ranch</span></button>
+      <button class="tab hidden" data-screen="breed">🧬<span>Breed</span></button>
+      <button class="tab hidden" data-screen="upgrades">🛠️<span>Build</span></button>
+    </nav>
+
+    <!-- Compendium popup (opened from the top bar, no menu exit needed) -->
+    <div id="compendium-overlay" class="hidden">
+      <div id="compendium-modal" class="panel modal">
+        <div id="compendium-modal-head">
+          <div class="close-x-spacer"></div>
+          <div id="compendium-modal-title">📖 Compendium</div>
+          <button id="btn-compendium-modal-close" class="btn close-x" title="Close" aria-label="Close compendium">✕</button>
+        </div>
+        <div id="compendium-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- STAGE INTRO (Tommy): the dramatic curtain-raiser that opens BEFORE
+         the initiative popup at the start of every encounter. The stage
+         number slams in, the player's monster stands on the left, a red "?"
+         flashes 3 times on the right — then the enemy pops up in its place.
+         Both monsters are tappable (like in combat) to view their stats;
+         the green button proceeds to Initiative. -->
+    <div id="stage-intro-overlay" class="hidden">
+      <div id="stage-intro-modal" class="panel modal">
+        <div id="stage-intro-stage-label">STAGE</div>
+        <div id="stage-intro-stage-number">1</div>
+        <div id="stage-intro-name"></div>
+        <div id="stage-intro-matchup">
+          <div class="stage-intro-side" id="stage-intro-player" role="button" tabindex="0" title="Tap to view stats">
+            <div class="stage-intro-emoji" id="stage-intro-player-emoji">🐣</div>
+            <div class="stage-intro-cname" id="stage-intro-player-name">You</div>
+          </div>
+          <div class="stage-intro-vs" aria-hidden="true">VS</div>
+          <div class="stage-intro-side" id="stage-intro-enemy" role="button" tabindex="0" title="Tap to view stats">
+            <div class="stage-intro-emoji" id="stage-intro-question">❓</div>
+            <div class="stage-intro-emoji hidden" id="stage-intro-enemy-emoji"></div>
+            <div class="stage-intro-cname" id="stage-intro-enemy-name"></div>
+          </div>
+        </div>
+        <!-- The action row (Tommy): always in the layout — the "Start the
+             Encounter!" button fades in (opacity swap) instead of the row
+             being un-hidden, so the window keeps its size through the whole
+             intro (same swap pattern as the hit-roll/initiative popups). -->
+        <div id="stage-intro-actions">
+          <button id="btn-stage-intro-go" class="btn primary wide">⚔️ Start the Encounter!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Initiative popup (Tommy): opens at the START of every encounter,
+         BEFORE the Turn 1 banner. Both monsters' Speed stats are shown;
+         "Roll for Initiative" rolls 2d6 per monster, the roll is added to
+         its Speed, and the higher total goes first (tie → the player). -->
+    <div id="initiative-overlay" class="hidden">
+      <div id="initiative-modal" class="panel modal">
+        <div id="initiative-title">🎲 Initiative</div>
+        <!-- The two monsters stand SIDE BY SIDE (Tommy) — the same order as
+             the combat arena: player LEFT, enemy RIGHT — with the VS divider
+             between them. -->
+        <div class="initiative-versus" id="initiative-versus">
+        <div class="initiative-side" id="initiative-player-side">
+          <div class="initiative-who">
+            <span class="initiative-emoji" id="initiative-player-emoji">🐣</span>
+            <div class="initiative-names">
+              <div class="initiative-name" id="initiative-player-name">You</div>
+            </div>
+          </div>
+          <!-- The roll stats stack under the monster: the Speed stat on top,
+               the dice roll below it, then "Total: <roll + Speed>" as a third
+               line (Tommy) — all relevant numbers share one centred column
+               under each monster. -->
+          <div class="initiative-roll-stats">
+            <div class="initiative-speed" id="initiative-player-speed"></div>
+            <div class="initiative-dice" id="initiative-player-dice"></div>
+            <div class="initiative-total-row hidden" id="initiative-player-total"></div>
+          </div>
+        </div>
+        <!-- VS divider (Tommy): marks player monster vs enemy monster — a
+             vertical divider between the two side-by-side monsters. -->
+        <div class="initiative-vs" aria-hidden="true">VS</div>
+        <div class="initiative-side" id="initiative-enemy-side">
+          <div class="initiative-who">
+            <span class="initiative-emoji" id="initiative-enemy-emoji">👾</span>
+            <div class="initiative-names">
+              <div class="initiative-name" id="initiative-enemy-name">Enemy</div>
+            </div>
+          </div>
+          <div class="initiative-roll-stats">
+            <div class="initiative-speed" id="initiative-enemy-speed"></div>
+            <div class="initiative-dice" id="initiative-enemy-dice"></div>
+            <div class="initiative-total-row hidden" id="initiative-enemy-total"></div>
+          </div>
+        </div>
+        </div>
+        <div id="initiative-result"></div>
+        <!-- Footer (Tommy): the roll button and "Start battle" share ONE grid
+             cell so the popup keeps its size when the label swaps — same
+             pattern as the hit-roll/loot popups (see style.css). -->
+        <div class="initiative-actions">
+          <button id="btn-roll-initiative" class="btn primary initiative-roll-btn">Roll for Initiative</button>
+          <!-- Green confirm button (Tommy): the roll result stays on screen
+               until the player reads it and clicks "Start battle" — only then
+               does the popup close and Turn 1 begin. Hidden until the roll
+               has landed. -->
+          <button id="btn-start-battle" class="btn primary initiative-roll-btn hidden">Start Battle!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hit-roll popup (Tommy): opens on EVERY attack. The attacker's 2d6 is
+         added to its Attack stat and the defender's 2d6 to its Defense stat;
+         attacker >= defender means the attack HITS (ties hit). Same dice
+         look as the initiative popup: two dice + "3 + 5 = 8" under each
+         side, with "Total: <stat + roll>" below. -->
+    <div id="hitroll-overlay" class="hidden">
+      <div id="hitroll-modal" class="panel modal">
+        <!-- Red X (Tommy): the player can bail out of the hit roll — the
+             attack (and its energy cost) never happens. Shown only while
+             the dice have NOT been rolled yet; once the roll is committed
+             the player must read it via "Continue". -->
+        <button id="btn-cancel-attack" class="btn close-x" title="Cancel" aria-label="Cancel attack">✕</button>
+        <div id="hitroll-title">🎲 Hit Roll</div>
+        <div class="hitroll-sub" id="hitroll-sub"></div>
+        <!-- The two monsters stand SIDE BY SIDE (Tommy) — the same order as
+             the combat arena: player LEFT, enemy RIGHT — whichever side is
+             attacking (game.js assigns attacker/defender to each side). The
+             result divider between them reads "VS" until the dice land, then
+             flips to green "HITS" / red "MISSES" depending on the outcome. -->
+        <div class="initiative-versus" id="hitroll-versus">
+        <!-- Attack-direction arrow (Tommy): sits in the gap between the
+             two role-icon columns and always points FROM ⚔️ TO 🛡️ — right
+             when the player attacks, flipped LEFT when the enemy attacks
+             (game.js toggles .flip on this element). -->
+        <div class="initiative-side" id="hitroll-left-side">
+          <!-- Role icon (Tommy): ⚔️ attacker / 🛡️ defender, centred on the
+               column in the gap between the move textbox and this row —
+               game.js sets it per attack (the attacker's side flips). -->
+          <div class="hitroll-role" id="hitroll-left-role" aria-hidden="true"></div>
+          <div class="initiative-who">
+            <span class="initiative-emoji" id="hitroll-left-emoji">🐣</span>
+            <div class="initiative-names">
+              <div class="initiative-name" id="hitroll-left-name">Left</div>
+              <!-- Current HP beneath the name (Tommy), overlaid on a thin
+                   HP bar track (arena .hpbar look): the "HP x / y" text sits
+                   directly ON the bar, the fill shows behind it. -->
+              <div class="hpbar overlay">
+                <div class="hpfill" id="hitroll-left-hp-fill"></div>
+                <div class="initiative-hp" id="hitroll-left-hp"></div>
+              </div>
+            </div>
+          </div>
+          <div class="initiative-roll-stats">
+            <div class="initiative-speed" id="hitroll-left-stat"></div>
+            <!-- The Daze modifier line (Tommy): shown ONLY under the
+                 ATTACKER's stat when it carries Daze stacks — "Daze −N".
+                 game.js fills/hides it per popup; hidden by default. -->
+            <div class="hitroll-daze-line hidden" id="hitroll-left-daze"></div>
+            <div class="initiative-dice" id="hitroll-left-dice"></div>
+            <div class="initiative-total-row hidden" id="hitroll-left-total"></div>
+          </div>
+        </div>
+        <div class="hitroll-arrow" id="hitroll-arrow" aria-hidden="true">➤</div>
+        <!-- Result divider (Tommy): "VS" until the dice land, then flips to
+             green "HITS" / red "MISSES" depending on the attack's outcome. -->
+        <div class="initiative-vs" id="hitroll-vs" aria-hidden="true">VS</div>
+        <div class="initiative-side" id="hitroll-right-side">
+          <!-- Role icon (Tommy): the other role — see #hitroll-left-role. -->
+          <div class="hitroll-role" id="hitroll-right-role" aria-hidden="true"></div>
+          <div class="initiative-who">
+            <span class="initiative-emoji" id="hitroll-right-emoji">👾</span>
+            <div class="initiative-names">
+              <div class="initiative-name" id="hitroll-right-name">Right</div>
+              <!-- Current HP beneath the name (Tommy), overlaid on a thin
+                   HP bar track (arena .hpbar look): the "HP x / y" text sits
+                   directly ON the bar, the fill shows behind it. -->
+              <div class="hpbar overlay">
+                <div class="hpfill" id="hitroll-right-hp-fill"></div>
+                <div class="initiative-hp" id="hitroll-right-hp"></div>
+              </div>
+            </div>
+          </div>
+          <div class="initiative-roll-stats">
+            <div class="initiative-speed" id="hitroll-right-stat"></div>
+            <!-- The Daze modifier line (Tommy): same as the left side —
+                 only the ATTACKING side ever shows it. -->
+            <div class="hitroll-daze-line hidden" id="hitroll-right-daze"></div>
+            <div class="initiative-dice" id="hitroll-right-dice"></div>
+            <div class="initiative-total-row hidden" id="hitroll-right-total"></div>
+          </div>
+        </div>
+        </div>
+        <!-- The old #hitroll-result "ATTACK hits/misses TARGET" outcome line
+             was REMOVED (Tommy): the HITS/MISSES divider above carries the
+             result now. -->
+        <!-- Damage preview (Tommy): above the roll button, the attack's
+             expected damage — base power, the defender's resistance for
+             this attack's type, and the final damage if it hits. Damage is
+             deterministic, so this is exactly what a hit would deal.
+             Hidden for fixed-damage moves (no power to modify). -->
+        <div id="hitroll-damage-preview" class="hidden"></div>
+        <!-- Green "Roll for Attack" button (Tommy): the dice used to shake
+             and vanish on their own, too fast to read. Now the roll starts
+             only on this click, and the result stays on screen until the
+             player clicks "Continue" — same pattern as the initiative
+             popup. Hidden until the popup opens / the roll begins. -->
+        <!-- The label is "Roll for Attack" for the player's own attack and
+             "Roll for Defense" for the ENEMY's attack (Tommy) — game.js
+             openHitRollPopup sets it per attack. -->
+        <!-- Footer (Tommy): roll button and Continue share ONE grid cell so
+             the box keeps its size when the label swaps — see style.css. -->
+        <div class="hitroll-actions">
+          <button id="btn-roll-attack" class="btn primary initiative-roll-btn hidden">Roll for Attack</button>
+          <button id="btn-continue-attack" class="btn primary initiative-roll-btn hidden">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY POPUP (Tommy): opens the moment an enemy is defeated. Gold
+         border + glowing celebration (see style.css), a big "Victory!" and
+         a green "Begin Looting" button — clicking it clears the popup and
+         continues (the same continue flow as the Continue button). -->
+    <div id="victory-overlay" class="hidden">
+      <div id="victory-modal" class="panel modal">
+        <div id="victory-title">🎉 Victory!</div>
+        <div id="victory-sub"></div>
+        <button id="btn-begin-looting" class="btn primary initiative-roll-btn">Begin Looting</button>
+      </div>
+    </div>
+
+    <!-- LOOTING POPUP (Tommy): opens when "Begin Looting" is pressed on the
+         victory popup. The defeated monster's base DNA reward is shown, plus
+         the bonus-DNA thresholds. "Roll for Loot" makes the PLAYER'S monster
+         roll 2d6 and add it to its Looting stat — the dice presentation is
+         the same as the initiative/hit-roll popups. Once the roll lands the
+         result (DNA earned + threshold hit) stays on screen until the green
+         "Continue" button closes it and the run proceeds. -->
+    <div id="loot-overlay" class="hidden">
+      <div id="loot-modal" class="panel modal">
+        <div id="loot-title">🎒 Looting</div>
+        <div class="initiative-row" id="loot-player-row">
+          <div class="initiative-who">
+            <span class="initiative-emoji" id="loot-player-emoji">🐣</span>
+            <div class="initiative-names">
+              <div class="initiative-name" id="loot-player-name">You</div>
+            </div>
+          </div>
+          <!-- Same right-hand stack as the initiative popup: the Looting stat
+               on top, the dice below it, "Total: <roll + Looting>" as the
+               third line once the dice have landed. -->
+          <div class="initiative-roll-stats">
+            <div class="initiative-speed" id="loot-player-stat"></div>
+            <div class="initiative-dice" id="loot-player-dice"></div>
+            <div class="initiative-total-row hidden" id="loot-player-total"></div>
+          </div>
+        </div>
+        <!-- The base reward and the bonus thresholds are clearly stated
+             before the roll (Tommy). -->
+        <div id="loot-info"></div>
+        <!-- The outcome line (DNA earned + threshold hit) — empty until the
+             dice have landed. -->
+        <div id="loot-result"></div>
+        <!-- Footer (Tommy): the roll button and Continue share ONE grid cell
+             so the popup keeps its size when the label swaps — same pattern
+             as the hit-roll popup. -->
+        <div class="loot-actions">
+          <button id="btn-roll-loot" class="btn primary initiative-roll-btn">Roll for Loot</button>
+          <button id="btn-continue-loot" class="btn primary initiative-roll-btn hidden">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MUTATION LAB POPUP (Tommy): the DNA shop phase BETWEEN the looting
+         phase and the next battle. Shows the player's monster, their DNA
+         balance, and 3 random distinct mutation offers (re-rolled every
+         visit). Buying spends DNA and applies the mutation PERMANENTLY to
+         the monster; the "Next Stage" button leaves DNA unspent and
+         continues on one tap. -->
+    <div id="mutation-overlay" class="hidden">
+      <div id="mutation-modal" class="panel modal">
+        <div id="mutation-title">🧬 Monster is mutating!</div>
+        <!-- The champion's icon (Tommy): species emoji with the idle bob,
+             inside its gold border. Tapping it opens the monster detail
+             popup (current stats) — see init(). -->
+        <div id="mutation-hero"><span id="mutation-hero-emoji">🐣</span></div>
+        <div id="mutation-dna-balance"></div>
+        <div id="mutation-cards"></div>
+        <div class="mutation-actions">
+          <!-- Label is set per-visit in renderMutationShop():
+               "Next Stage: <StageName> ▶". One tap to continue (init wires
+               the click handler on this button). -->
+          <button id="btn-mutation-skip" class="btn primary initiative-roll-btn">Next Stage ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ELEMENTAL BOOSTER CHOOSER (Tommy): opens ON TOP of the Mutation Lab
+         the moment the booster is bought. Offers 3 random moves of the
+         monster's own elemental type (never a starting ability, never a move
+         it already knows) and the player picks ONE — that move joins the
+         monster's move set. -->
+    <div id="booster-overlay" class="hidden">
+      <div id="booster-modal" class="panel modal">
+        <div id="booster-title">🎁 Pick a move!</div>
+        <div id="booster-sub"></div>
+        <div id="booster-cards"></div>
+      </div>
+    </div>
+
+    <!-- ELEMENTAL MUTATION CHOOSER (Tommy): opens ON TOP of the Mutation
+         Lab the moment the stage-2 "Elemental Mutation" card is bought.
+         Offers 3 random elemental types the monster does not have (never a
+         type on its typeLevels) and the player picks ONE — that type gains
+         +1 level on the monster, so battle energy generation (typeLevels)
+         starts producing 1 Energy of the new type per turn too. -->
+    <div id="elemental-overlay" class="hidden">
+      <div id="elemental-modal" class="panel modal">
+        <div id="elemental-title" class="mutating-rainbow">🧬 Pick a new element!</div>
+        <div id="elemental-sub"></div>
+        <div id="elemental-cards"></div>
+      </div>
+    </div>
+
+    <!-- Monster detail modal -->
+    <div id="modal-overlay" class="hidden">
+      <div id="modal" class="panel modal"></div>
+    </div>
+
+    <!-- Gacha egg-opening effect -->
+    <div id="gacha-overlay" class="hidden">
+      <div id="gacha-rays"></div>
+      <div id="gacha-flash"></div>
+      <div id="gacha-particles"></div>
+    </div>
+
+    <!-- PROFESSOR'S OPENING GREETING (shown first on New Game) -->
+    <div id="prof-intro-overlay" class="hidden">
+      <div id="prof-intro-modal" class="panel modal">
+        <div class="prof-intro-fig" id="prof-intro-fig" aria-hidden="true"></div>
+        <div class="prof-intro-name">Professor Herb</div>
+        <div id="prof-intro-bubble" class="prof-intro-bubble">
+          <span id="prof-intro-line"></span>
+        </div>
+        <button id="btn-prof-intro-ok" class="btn prof-intro-ok">OK</button>
+      </div>
+    </div>
+
+    <!-- STARTER SPOTLIGHT (Tommy): the very first beat after the starter is
+         chosen — the monster's icon zooms in huge at the screen centre and
+         wiggles with a golden glow for ~1s before the celebration popup. -->
+    <div id="starter-spotlight-overlay" class="hidden" aria-hidden="true">
+      <div id="starter-spotlight-fig"></div>
+    </div>
+
+    <!-- STARTER CELEBRATION (shown right after the starter is kept) -->
+    <div id="starter-celebrate-overlay" class="hidden">
+      <div id="starter-celebrate-modal" class="panel modal">
+        <div class="prof-intro-fig" id="starter-celebrate-prof-fig" aria-hidden="true"></div>
+        <div class="prof-intro-name">Professor Herb</div>
+        <div id="starter-celebrate-fig" aria-hidden="true"></div>
+        <div id="starter-celebrate-name"></div>
+        <div class="prof-intro-bubble">
+          <span id="starter-celebrate-line"></span>
+        </div>
+        <button id="btn-starter-celebrate-continue" class="btn prof-intro-ok">Continue</button>
+      </div>
+    </div>
+
+    <!-- ENERGY TUTORIAL (training dummy fight only, Tommy): right after the
+         Turn 1 banner and the energy-gain flash, Professor Herb explains the
+         per-turn energy rule above a green Continue button. -->
+    <div id="energy-tutorial-overlay" class="hidden">
+      <div id="energy-tutorial-modal" class="panel modal">
+        <div class="prof-intro-fig" id="energy-tutorial-prof-fig" aria-hidden="true"></div>
+        <div class="prof-intro-name">Professor Herb</div>
+        <div class="prof-intro-bubble">
+          <span id="energy-tutorial-line"></span>
+        </div>
+        <button id="btn-energy-tutorial-continue" class="btn prof-intro-ok">Continue</button>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY tutorial popup (shown after the professor's greeting) -->
+    <div id="howto-overlay" class="hidden">
+      <div id="howto-modal" class="panel modal">
+        <div class="howto-prof-fig" id="howto-prof-fig" aria-hidden="true"></div>
+        <div id="howto-title">HOW TO PLAY</div>
+
+        <!-- Step 1: Battle -->
+        <div class="howto-step" id="howto-step-1">
+          <div class="howto-step-head">
+            <span class="howto-step-text">Step 1: Battle</span>
+            <button class="howto-check" data-step="1" role="checkbox" aria-checked="false"
+                    aria-label="Mark step 1 as done"></button>
+          </div>
+          <div class="howto-graphic">
+            <span class="howto-icon">🐺</span>
+            <span class="howto-op">⚔️</span>
+            <span class="howto-icon">👾</span>
+            <span class="howto-op">=</span>
+            <span class="howto-icon">💥</span>
+          </div>
+        </div>
+
+        <!-- Step 2: Loot — gold to keep the breeding going -->
+        <div class="howto-step" id="howto-step-2">
+          <div class="howto-step-head">
+            <span class="howto-step-text">Step 2: Loot</span>
+            <button class="howto-check" data-step="2" role="checkbox" aria-checked="false"
+                    aria-label="Mark step 2 as done" disabled></button>
+          </div>
+          <div class="howto-graphic">
+            <span class="howto-icon">👾</span>
+            <span class="howto-op">➡️</span>
+            <span class="howto-icon">🪙</span>
+            <span class="howto-op">+</span>
+            <span class="howto-icon">⬆️</span>
+          </div>
+          <div class="howto-step-sub muted small">Quest for gold to fund your breeding!</div>
+        </div>
+
+        <!-- Step 3: Breed — the heart of the game -->
+        <div class="howto-step" id="howto-step-3">
+          <div class="howto-step-head">
+            <span class="howto-step-text">Step 3: Breed</span>
+            <button class="howto-check" data-step="3" role="checkbox" aria-checked="false"
+                    aria-label="Mark step 3 as done" disabled></button>
+          </div>
+          <div class="howto-graphic">
+            <span class="howto-icon">🧬</span>
+            <span class="howto-op">+</span>
+            <span class="howto-icon">🧬</span>
+            <span class="howto-op">=</span>
+            <span class="howto-icon">🥚</span>
+          </div>
+          <div class="howto-step-sub muted small">Breed the wildest monster you can imagine!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ability rules popup (Tommy): opened by clicking a move in the battle
+         stat popup. Shows the move's flavor text plus its full rules text
+         (once a move defines `rules`). Dismissed by clicking outside the box. -->
+    <div id="move-rules-overlay" class="hidden">
+      <div id="move-rules-modal" class="panel modal"></div>
+    </div>
+
+  </div>
+
+  <script src="game.js?v=20261224g"></script>
+</body>
+</html>

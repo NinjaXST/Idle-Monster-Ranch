@@ -1,0 +1,4357 @@
+/* ============================================================
+   Idle Monster Ranch — 9:16 portrait layout
+   ============================================================ */
+
+:root {
+  --bg: #0f1420;
+  --bg2: #161d2e;
+  --panel: #1c2436;
+  --panel-2: #232d44;
+  --border: #2e3a56;
+  --text: #e8ecf6;
+  --muted: #8b96b0;
+  --accent: #5ad1a0;
+  --accent-dark: #2f9d72;
+  --danger: #e06a6a;
+  --gold: #f4c95d;
+  --fire: #e07a5a;
+  --water: #5aa8e0;
+  --grass: #7ac74f;
+  /* No --physical: Physical is an attack category, not a monster type. */
+  --earth: #b08d57;
+  --electric: #f2c14e;
+  --ice: #7fd4e8;
+  --poison: #b48af0;
+  --psychic: #f08ab4;
+  /* Mutation Lab: one shared radioactive-lime for every mutation tag. */
+  --mutation: #a3e635;
+  /* Colour-coded rarity (Tommy) — White Common (default text/border, no
+     class needed), Green Uncommon, Blue Rare, Purple Epic, Gold Legendary.
+     Used on shop cards (.rarity-*) and any future rarity surfaces. */
+  --rarity-uncommon: #5ad1a0;
+  --rarity-rare: #5aa8e0;
+  --rarity-epic: #b48af0;
+  --rarity-legendary: var(--gold);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 34px;          /* 2x — larger base for mobile readability */
+  line-height: 1.45;
+  overscroll-behavior: none;
+}
+
+/* 9:16 portrait frame — full height, width capped so it stays portrait */
+#app {
+  position: relative;
+  /* establishes the containing block so the full-frame menu can
+     stretch over the top bar and tab bar via position: absolute */
+  margin: 0 auto;
+  height: 100dvh;
+  width: 100%;
+  max-width: min(100vw, calc(100dvh * 9 / 16));
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, var(--bg), var(--bg2));
+  overflow: hidden;
+}
+
+/* ---------- Top bar ---------- */
+#topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.logo { font-weight: 700; font-size: 38px; }
+.top-right { display: flex; gap: 12px; align-items: center; }
+#btn-menu { padding: 8px 14px; font-size: 30px; }
+/* (The .currency top-bar gold counter was removed — Tommy.) */
+
+/* min-height: 0 lets this flex item shrink to the space left by the top bar
+   and tab bar; position: relative makes it the containing block for the
+   absolutely-positioned battle view during combat. */
+#screen-root {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px;
+  padding-bottom: 20px;
+}
+.screen h2 { margin: 4px 0 10px; font-size: 50px; }
+.screen h3 { margin: 14px 0 6px; font-size: 38px; color: var(--muted); }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.small { font-size: 30px; }
+
+/* ---------- Panels & cards ---------- */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.card-list { display: flex; flex-direction: column; gap: 10px; }
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.card .emoji {
+  font-size: 68px;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel-2);
+  border-radius: 12px;
+}
+.card .body { flex: 1 1 auto; min-width: 0; }
+.card .name { font-weight: 600; font-size: 36px; }
+.card .sub { font-size: 30px; color: var(--muted); margin-top: 3px; }
+
+.card .actions { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
+
+.type-badge {
+  display: inline-block;
+  font-size: 26px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.type-fire { background: rgba(224,122,90,.2); color: var(--fire); }
+.type-water { background: rgba(90,168,224,.2); color: var(--water); }
+.type-grass { background: rgba(122,199,79,.2); color: var(--grass); }
+.type-earth { background: rgba(176,141,87,.2); color: var(--earth); }
+.type-electric { background: rgba(242,193,78,.2); color: var(--electric); }
+.type-ice { background: rgba(127,212,232,.2); color: var(--ice); }
+.type-poison { background: rgba(180,138,240,.2); color: var(--poison); }
+.type-psychic { background: rgba(240,138,180,.2); color: var(--psychic); }
+
+/* Move names wear the element colour (Tommy): every move text box — combat
+   move buttons, hit-roll popup, battle stat popup, booster chooser, compendium
+   cards and the rules popup — renders the move name with an mv-type-<type>
+   class so it matches its element's badge colour (e.g. all Poison move names
+   render purple). */
+.mv-name.mv-type-fire, #move-rules-modal .mr-name .mv-type-fire { color: var(--fire); }
+.mv-name.mv-type-water, #move-rules-modal .mr-name .mv-type-water { color: var(--water); }
+.mv-name.mv-type-grass, #move-rules-modal .mr-name .mv-type-grass { color: var(--grass); }
+.mv-name.mv-type-earth, #move-rules-modal .mr-name .mv-type-earth { color: var(--earth); }
+.mv-name.mv-type-electric, #move-rules-modal .mr-name .mv-type-electric { color: var(--electric); }
+.mv-name.mv-type-ice, #move-rules-modal .mr-name .mv-type-ice { color: var(--ice); }
+.mv-name.mv-type-poison, #move-rules-modal .mr-name .mv-type-poison { color: var(--poison); }
+.mv-name.mv-type-psychic, #move-rules-modal .mr-name .mv-type-psychic { color: var(--psychic); }
+
+/* Mutation tags (Tommy): same pill shape as the type badges, but every
+   mutation shares ONE radioactive-lime color — no per-mutation icons,
+   so the tag stays usable as the pool grows. Shown in the stat popup's
+   "Mutations: …" footer line. */
+.mut-tag {
+  display: inline-block;
+  font-size: 26px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-left: 6px;
+  vertical-align: middle;
+  background: rgba(163,230,53,.2);
+  color: var(--mutation);
+}
+/* The footer line is small/muted (20px) — the tag scales down with it. */
+.m-foot .mut-tag { font-size: 20px; padding: 2px 8px; }
+/* Hovering/clicking a tag reminds what it gave (Tommy) — the whole tag is
+   the hit target, so it gets a pointer cursor. */
+.mut-tag { cursor: pointer; }
+
+/* Mutation tag reminder tip (Tommy): shown under a .mut-tag on hover (mouse)
+   or tap/click (touch) — a small lime-bordered note naming the mutation and
+   its effect ("Muscle Fibers — +1 Physical Attack"). position:fixed so it
+   floats above the modal; toggled via the .show class from showMutationTip()
+   in game.js. The stat-breakdown payload renders as one .brk-line span per
+   entry (base, each mutation, total) — see below. */
+#mut-tip {
+  position: fixed;
+  z-index: 62; /* above #modal-overlay (61) — the tip rides on top of popups */
+  background: var(--panel-2);
+  border: 1px solid var(--mutation);
+  color: var(--mutation);
+  font-size: 20px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  max-width: 80vw;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none; /* never intercepts taps — it is display-only */
+  transition: opacity .12s ease;
+}
+/* Stat-breakdown lines (Tommy): each line of the sum breakdown is its own
+   block — WHITE for the base and mutation lines, lime for the Total line
+   only (the #mut-tip default lime covers the mutation-tag tips). */
+#mut-tip .brk-line {
+  display: block;
+  color: #fff;
+}
+#mut-tip .brk-total {
+  color: var(--mutation);
+}
+/* Inline category tag inside a tip line (Tommy): the 👊 Physical / ✨ Special
+   pill inherits the tip's font size and padding so it matches the surrounding
+   text instead of the badge's default 26px. */
+#mut-tip .brk-line .type-badge {
+  font-size: inherit;
+  padding: 0 4px;
+  margin-left: 0;
+}
+/* Inline interactive word inside a tip line (Tommy): "Poison" in a tip line
+   is hover/tap-able and shows the Poison definition. Keeps the tip's font
+   size; a dotted underline signals it is interactive (same cue as .mv-rider).
+   The ONE exception to #mut-tip's pointer-events:none — the word itself must
+   receive hover/taps so it can open its own definition. */
+#mut-tip .brk-line .mv-rider {
+  font-size: inherit;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+/* While the tip is hidden the invisible word must NOT intercept taps
+   (#mut-tip itself stays pointer-events:none). */
+#mut-tip:not(.show) .brk-line .mv-rider { pointer-events: none; }
+/* While shown the tip box is a hover target (Tommy): as long as the mouse
+   stays INSIDE the extended text's box the tip remains open — it only hides
+   when the mouse leaves the box (or the trigger, if the mouse never enters).
+   Hidden tips stay pointer-events:none so they never intercept taps. */
+#mut-tip.show { opacity: 1; pointer-events: auto; }
+/* Nested tip (Tommy): the definition opened from an inline word inside
+   another tip gets its own floating box so the outer window stays open.
+   Same look as #mut-tip; later in the DOM so it stacks on top. */
+#mut-tip2 {
+  position: fixed;
+  z-index: 63;
+  background: var(--panel-2);
+  border: 1px solid var(--mutation);
+  color: var(--mutation);
+  font-size: 20px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  max-width: 80vw;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+}
+#mut-tip2 .brk-line { display: block; color: #fff; }
+#mut-tip2.poison-tip { border-color: var(--poison); color: var(--poison); }
+/* Same hover-to-keep-open rule as #mut-tip (Tommy): the nested definition
+   box is hoverable while shown so it stays open under the mouse. */
+#mut-tip2.show { opacity: 1; pointer-events: auto; }
+/* Poison-badge tip (Tommy): the shared #mut-tip doubles as the combat
+   poison debuff's detail card — same stacked .brk-line layout, but the tip
+   frame wears the POISON colour instead of the mutation lime. */
+#mut-tip.poison-tip {
+  border-color: var(--poison);
+  color: var(--poison);
+}
+
+/* Attack-category badges (Physical / Special) — COMBAT_MECHANICS.md §4/§5.
+   Same pill shape as type badges; warm red-orange for Physical hits,
+   cool violet-blue for Special energy attacks. */
+.cat-physical { background: rgba(224,90,90,.2); color: #e07a5a; }
+.cat-special { background: rgba(127,150,232,.2); color: #8fa2f0; }
+/* Resistance chips (monster detail card via monsterDetailHtml, foe modal) */
+.res-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.res-item {
+  display: inline-block;
+  font-size: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--muted);
+}
+.res-item.res-pos { background: rgba(90,209,160,.18); color: var(--green, #5ad1a0); }
+.res-item.res-neg { background: rgba(224,90,90,.18); color: #e07a5a; }
+.res-item.res-zero { font-size: 22px; }
+
+
+.hpbar {
+  height: 10px;
+  background: var(--panel-2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.hpfill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+  transition: width .25s ease;
+}
+.hpfill.low { background: linear-gradient(90deg, var(--danger), #b04a4a); }
+
+/* Big green HP bar in the monster detail card */
+.hpbar.big { height: 16px; margin-top: 8px; }
+.hpfill.green { background: linear-gradient(90deg, var(--green, #5ad1a0), #3fae80); }
+
+/* ---------- Monster detail card (hatch reveal + monster modal) ----------
+   Name (Level X) + type + green HP bar on top; 7 stat lines stacked on the
+   LEFT, all 9 resistances on the RIGHT; muted footer below. */
+.m-detail { margin-top: 4px; }
+.m-head { display: flex; align-items: center; gap: 12px; }
+.m-id { flex: 1; min-width: 0; }
+.m-name { font-weight: 700; font-size: 30px; }
+.m-level { color: var(--muted); font-weight: 600; }
+.m-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 10px;
+  align-items: start;
+}
+.m-stats { display: flex; flex-direction: column; gap: 4px; }
+.m-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  background: var(--panel-2);
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+.m-stat .k {
+  font-size: 20px;
+  /* Stat/resistance labels are WHITE, not the muted grey (Tommy): e.g.
+     "RESILIENCE", "🔥 FIRE" — applies to every stat block (combat popup,
+     monster modal, hatch reveal, compendium). */
+  color: #fff;
+  text-transform: uppercase;
+}
+.m-stat .v { font-weight: 700; font-size: 24px; }
+/* The stat popup's footer web line (Tommy): the 🕸️ ×N debuff pill at the
+   BOTTOM of the combat stat popup. .status-badge is absolutely positioned
+   for the battle status rows, so inside the popup footer it goes back to a
+   normal inline pill. */
+.web-line { margin-top: 6px; text-align: center; }
+.web-line .status-badge { position: static; transform: none; }
+/* Stat-breakdown values (Tommy): a stat the monster's bought mutations
+   touched — hovering/tapping it shows how the sum is built ("Base stat is
+   7 · Thick Mucus +1 → 8") via the shared #mut-tip. The lime tint matches
+   the .mut-tag pills so the two read as one family; the pointer cursor and
+   dotted underline hint that the number is interactive. */
+.stat-brk {
+  cursor: pointer;
+  color: var(--mutation);
+  border-bottom: 1px dotted var(--mutation);
+}
+/* Resistances are stat-style rows (label left, value right) like m-stats */
+.m-res { display: flex; flex-direction: column; gap: 4px; }
+.m-res .res-title {
+  text-transform: uppercase;
+  color: #fff;
+}
+.m-res .v.res-pos { color: var(--green, #5ad1a0); }
+.m-res .v.res-neg { color: #e07a5a; }
+
+.m-res .res-title {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 4px;
+  text-align: center;
+}
+/* The STATS header shares the .res-title class with the RESISTANCES header
+   but lives in .m-stats, so the uppercase/white/centered look is repeated
+   here — otherwise .m-stat .k's muted color would win and it wouldn't
+   uppercase (it is a direct child of .m-stats, not inside a .m-stat row). */
+.m-stats .res-title {
+  text-transform: uppercase;
+  color: #fff;
+  display: block;
+  font-size: 22px;
+  margin-bottom: 4px;
+  text-align: center;
+}
+.m-foot { margin-top: 10px; font-size: 20px; color: var(--muted); }
+/* Gap above the mutation tags (Tommy): the bare lime .mut-tag line sits
+   BELOW the move boxes in the stat popup footer — keep it visually
+   separated from the boxes above it. */
+.m-foot .mut-line { margin-top: 10px; }
+
+/* Starting-ability box (starter pick): a combat-style move readout — the move
+   name plus its elemental type pill and Physical/Special category pill —
+   sitting between the stat card and the Keep button. */
+/* White border (Tommy): ALL move boxes wear a neutral white border — the
+   same white as the combat move buttons (.move-grid .btn) and the hit-roll
+   popup's .hitroll-move-box — so every move box looks alike everywhere. */
+.m-move-box {
+  margin-top: 12px;
+  background: var(--panel-2);
+  border: 1px solid #fff;
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.m-move-box .k {
+  display: block;
+  font-size: 20px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.m-move-box .v { font-size: 26px; font-weight: 600; }
+.m-move-box .v .type-badge { font-size: 24px; }
+/* "Power 40 · Cost: 1 🔥 Energy" line — same accents as the combat move
+   buttons: Power in gold (.mp), cost in green (.mc), base line muted. */
+.m-move-box .mt {
+  display: block;
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.m-move-box .mt .mp { color: var(--gold, #f4c95d); }
+.m-move-box .mt .mc { color: var(--accent); }
+/* Clickable ability boxes (Tommy): the compendium/starter detail card's
+   Starting Ability box carries data-move-id — tapping it opens the ability
+   rules popup (#move-rules-overlay). Same pointer + gold hover hint as the
+   battle stat popup's .pop-move-box boxes. */
+.m-move-box[data-move-id] { cursor: pointer; }
+.m-move-box[data-move-id]:hover { border-color: var(--gold); }
+
+/* Battle stat popup move boxes (Tommy): each move the monster knows is shown
+   in a box matching the combat move-select buttons (.move-grid .btn) — name
+   on its own line, elemental + category tags beneath, then the muted
+   "Power N · Cost …" line with the same accents (.mp gold, .mc green).
+   Laid out as two columns (Tommy) — same widths and gap as the LOOTING /
+   SCOUTING blocks (.m-cols), so each box takes half the popup width. */
+.pop-moves { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.pop-move-box {
+  /* White border (Tommy): consistent with every other move box (#fff). */
+  border: 1px solid #fff;
+  background: var(--panel-2);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 26px;
+  color: var(--text);
+  /* Centered text (Tommy): name line, tags row and meta line all center. */
+  text-align: center;
+}
+/* Smaller tags (Tommy): the elemental + category pills shrink inside the
+   half-width popup boxes so both fit on ONE line (like Leaf Claw's
+   "🍃 Grass 👊 Physical") instead of wrapping to two lines. */
+.pop-move-box .type-badge { font-size: 20px; padding: 2px 8px; margin-left: 4px; }
+.pop-move-box .mv-name { display: block; margin-bottom: 4px; }
+.pop-move-box .mt { display: block; font-size: 22px; color: var(--muted); margin-top: 5px; }
+.pop-move-box .mt .mp { color: var(--gold, #f4c95d); }
+.pop-move-box .mt .mc { color: var(--accent); }
+/* Clickable move boxes (Tommy): tapping a move in the battle stat popup
+   opens its ability rules popup (see #move-rules-overlay). Pointer cursor
+   plus a subtle gold hover hint that the box is interactive. */
+.pop-move-box[data-move-id] { cursor: pointer; }
+.pop-move-box[data-move-id]:hover {
+  border-color: var(--gold);
+  background: var(--panel-2);
+}
+
+/* Ability rules popup (Tommy): a second window opened by clicking a move
+   box in the battle stat popup. Shows the move's flavor text and — once a
+   move defines `rules` (none do yet) — its full rules text. Closed by
+   clicking outside the box (#move-rules-overlay handles that in game.js). */
+#move-rules-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 62; /* above #modal-overlay (61) — the rules popup must cover the stat popup when opened from a move box (same layer as #mut-tip) */
+}
+#move-rules-modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 85%;
+  overflow-y: auto;
+  border-radius: 18px;
+  padding: 18px 20px;
+  animation: modal-pop .3s ease;
+}
+#move-rules-modal .mr-name {
+  font-size: 30px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 8px;
+}
+/* The move's own name (Tommy): the rules window leads with a dedicated
+   "Puff Up" title line — every other move box shows the name too, so the
+   popup matches them. The tags line below carries only the badges. */
+#move-rules-modal .mr-name .mv-name {
+  display: block;
+  margin-bottom: 2px;
+}
+/* Basic info line (Tommy): the same "Power N · Cost …" meta as the move
+   box — muted base line, Power/fixed damage gold (.mp), cost green (.mc). */
+#move-rules-modal .mr-meta {
+  font-size: 24px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 4px;
+}
+#move-rules-modal .mr-meta .mp { color: var(--gold, #f4c95d); }
+#move-rules-modal .mr-meta .mc { color: var(--accent); }
+/* Flavor text: italic muted line, same look as .mv-flavor in the hit-roll
+   move box. Shown in quotes as a “flavor” readout. */
+#move-rules-modal .mr-flavor {
+  margin-top: 6px;
+  font-size: 24px;
+  font-style: italic;
+  color: var(--muted);
+  text-align: center;
+}
+/* Full rules text (Tommy): shown only once a move defines `rules`.
+   Label matches the .k style of the other detail-card boxes. */
+#move-rules-modal .k {
+  display: block;
+  font-size: 20px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-top: 12px;
+}
+#move-rules-modal .mr-rules {
+  margin-top: 4px;
+  font-size: 24px;
+  color: var(--text);
+}
+/* The granted state's name (Tommy): on the rules window's meta line —
+   SAME line as Cost and Power, "Cost: ☠️ 1 · Power 35 · Gain Puffed Up" —
+   the verb "Gain" AND the state word are both WHITE ("Gain" rides .mv-state-name
+   for the colour but is NOT .mv-rider, so it is plain text, not hoverable);
+   the state word keeps the dotted "hoverable word" cue from .mv-rider
+   (hover/tap shows the state's tip). */
+#move-rules-modal .mr-meta .mv-state-name { color: #fff; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 32px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent-dark); border-color: var(--accent); color: #06251a; }
+.btn.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+.btn.wide { width: 100%; margin-top: 14px; padding: 14px; font-size: 36px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.small-btn { padding: 9px 14px; font-size: 30px; }
+
+/* Hold-to-confirm buttons (Release): filling progress overlay while held */
+.btn.holding {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.btn.holding::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--danger);
+  opacity: .35;
+  transform: scaleX(var(--hold, 0));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* ---------- Breeding picker ---------- */
+.picker-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.picker-slot {
+  flex: 1;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--panel-2);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  font-size: 30px;
+  padding: 8px;
+}
+.picker-slot.filled { border-style: solid; border-color: var(--accent); }
+.picker-slot .big { font-size: 60px; }
+/* parents locked in while the mating timer runs */
+.picker-slot.locked {
+  border-style: solid;
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(244, 201, 93, .3);
+}
+.picker-slot.locked .big { animation: egg-wobble 2.2s ease-in-out infinite; }
+/* a monster card for a monster locked in the breeding pen */
+.card.locked-card { opacity: .65; }
+.card.locked-card .emoji { filter: grayscale(.4); }
+.picker-x { font-size: 48px; color: var(--muted); }
+.picker-actions { margin-top: 10px; text-align: center; }
+
+/* ---------- Egg nest (bottom of the Breed tab) ---------- */
+#egg-nest-panel { margin-top: 22px; }
+.egg-nest {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 10px 0 8px;
+}
+.egg-slot {
+  width: 100px;
+  min-height: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  padding: 10px 6px;
+}
+.egg-slot .egg-emoji { font-size: 84px; line-height: 1.1; }
+.egg-slot .egg-label { font-size: 26px; color: var(--muted); text-align: center; }
+.egg-slot.empty .egg-emoji { font-size: 52px; opacity: .4; }
+/* incubation progress bar */
+.egg-inc {
+  width: 80%;
+  height: 5px;
+  background: var(--panel-2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.egg-inc span { display: block; height: 100%; background: var(--accent); transition: width 1s linear; }
+/* ready-to-hatch: gentle wobble + glow, tap to open */
+.egg-slot.ready {
+  border-style: solid;
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(244, 201, 93, .35);
+  cursor: pointer;
+}
+.egg-slot.ready .egg-emoji { animation: egg-wobble 2.2s ease-in-out infinite; }
+.egg-slot.ready .egg-label { color: var(--gold); font-weight: 700; }
+/* cracking while the gacha effect builds (shares .starter-egg rules) */
+.egg-slot.opening { border-color: var(--gold); animation: egg-shake .18s linear infinite; }
+.egg-slot.opening .egg-emoji { animation: none; }
+
+/* ---------- Quest tab: dungeon map ---------- */
+/* The Quest tab is a map of dungeons/adventures. The player switches
+   between unlocked ones (locked placeholders show 🔒), picks a stage on the
+   active dungeon's path, and sends one champion. */
+.dungeon-map {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.dungeon-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.dungeon-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(90, 209, 160, .25);
+}
+.dungeon-card.locked {
+  opacity: .55;
+  cursor: default;
+  filter: saturate(.4);
+}
+.dungeon-emoji { font-size: 56px; flex: 0 0 auto; }
+.dungeon-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dungeon-name { font-weight: 600; font-size: 34px; }
+.dungeon-clear {
+  font-size: 26px;
+  color: var(--accent);
+  font-weight: 700;
+  margin-left: 6px;
+}
+.dungeon-sub { font-size: 28px; color: var(--muted); }
+/* Dungeon-select button (Tommy): "Unlocked" in white text on the right of
+   an unlocked dungeon card; once clicked it becomes gold "SELECTED ✓". */
+.dungeon-select-btn {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 26px;
+  white-space: nowrap;
+  color: #fff;
+}
+/* Tutorial glow (Tommy): on the first new game the dungeon's "Unlocked"
+   button pulses a GOLD "press me" glow until it is clicked, then the
+   starter's "Send" button takes the glow until it too is clicked (game.js
+   toggles .tutorial-glow). Cosmetic only — never gates the flow. */
+.tutorial-glow {
+  animation: tutorial-gold-glow 1.4s ease-in-out infinite;
+}
+@keyframes tutorial-gold-glow {
+  0%, 100% { box-shadow: 0 0 4px 0 rgba(244, 201, 93, .35); }
+  50%      { box-shadow: 0 0 16px 4px rgba(244, 201, 93, .8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-glow { animation: none; }
+}
+
+/* Shared gold SELECTED styling (Tommy): the dungeon button and the
+   monster Send button share one rule so they look identical. */
+.btn.selected-gold {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* ---------- Battle ---------- */
+.battle-stage-header { margin-bottom: 6px; }
+.battle-progress {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.battle-progress .dot {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--panel-2);
+}
+.battle-progress .dot.current { height: 10px; background: var(--gold); }
+.battle-progress .dot.done { background: var(--accent-dark); }
+.battle-progress .dot.boss { background: var(--danger); }
+
+/* 12% more vertical space (Tommy): the arena's own vertical paddings
+   (top 14px, bottom 12px, plus the inner margin) used to fit the combatant
+   cards snugly, leaving no slack when combat UI grows. Each vertical value
+   is now ~12% larger, giving the arena extra blank vertical room from the
+   start so battle tags can appear without the layout shifting. */
+.battle-arena {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 10px;
+  margin-bottom: 13px;
+  text-align: center;
+  position: relative; /* anchor for the centered turn banner */
+}
+
+/* ---------- Turn banner (turn start, COMBAT_MECHANICS.md §3.1) ----------
+   Turn sequence (game.js drives the timing): 1) a large gold-bordered
+   "Turn N" pops up near the center of the arena and disappears; 2) the
+   banner fades out while the player's energy row flashes gold (.energy-flash
+   below) — the turn's energy is stored underneath the flash. The block is
+   pointer-transparent so taps reach the combatant cards. */
+#turn-banner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 6;
+}
+/* Gold border (Tommy): the turn-number popup is outlined in --gold. */
+.turn-banner-text {
+  font-size: 52px;
+  font-weight: 800;
+  color: var(--text);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .7);
+  background: rgba(15, 20, 32, .72);
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  padding: 6px 26px;
+  animation: turn-banner-pop .75s ease both;
+}
+#turn-banner.fading { animation: turn-banner-out .45s ease both; }
+@keyframes turn-banner-pop {
+  0% { transform: scale(.3); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes turn-banner-out {
+  0% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+/* Gold flash on the energy rows (Tommy): replaces the old gain popup —
+   when a turn's energy is stored, the energy area glows gold. Both the
+   player's and the enemy's rows glow: flashPlayerEnergy() in game.js
+   toggles .energy-flash on #player-energy and #enemy-energy alike.
+   PER-CHIP PILL GLOW (Tommy): the animation runs on the CHIPS, not the row —
+   each chip's own pill (border-radius 999px) glows tight to itself. The row
+   keeps .energy-flash as the timing hook (game.js unchanged), but nothing
+   may paint on the row itself: the row is the full-width 84px container and
+   a row-wide glow spilled over the whole combatant box. */
+.energy-row.energy-flash .energy-chip {
+  animation: energy-gold-flash 1s ease both;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+@keyframes energy-gold-flash {
+  0% { box-shadow: 0 0 0 0 rgba(244, 201, 93, 0); background: rgba(244, 201, 93, 0); }
+  25% { box-shadow: 0 0 12px 3px rgba(244, 201, 93, .7); background: rgba(244, 201, 93, .28); }
+  60% { box-shadow: 0 0 9px 2px rgba(244, 201, 93, .45); background: rgba(244, 201, 93, .16); }
+  100% { box-shadow: 0 0 0 0 rgba(244, 201, 93, 0); background: rgba(244, 201, 93, 0); }
+}
+.combatant { min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 12px; transition: background .15s ease; }
+.combatant:hover { background: rgba(127, 127, 127, .08); }
+.combatant:active { background: rgba(127, 127, 127, .14); }
+.combatant:focus-visible { outline: 2px solid var(--accent, #f0b429); outline-offset: 2px; }
+/* Gold border on the ACTIVE monster (Tommy): whichever combatant's box is
+   active gets the --gold outline. game.js toggles .active — it sits on the
+   enemy while the turn resolves and jumps back to the player when the next
+   turn starts. A transparent border is always reserved so switching the
+   border on/off doesn't nudge the layout. */
+.combatant { border: 2px solid transparent; }
+.combatant.active { border-color: var(--gold); }
+.sprite { font-size: 104px; line-height: 1.1; transition: transform .15s ease; position: relative; /* anchor for the poison-cloud overlay (Tommy) */ }
+.sprite.hit { transform: translateX(6px) scale(.95); }
+.sprite.attack { transform: translateY(-6px) scale(1.08); }
+.sprite.faint { opacity: .3; filter: grayscale(1); }
+/* Poison cloud animation (Tommy): when a Poison-type move (Stinky Miasma)
+   lands, game.js overlays a few purple circles on the TARGET's sprite that
+   swell, drift upward and fade. Purely cosmetic — the overlay is removed by
+   JS after the animation finishes. */
+.poison-cloud {
+  position: absolute;
+  inset: -10% -15%;
+  pointer-events: none;
+  z-index: 3;
+}
+.poison-cloud .pc {
+  position: absolute;
+  bottom: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(190, 120, 230, .85), rgba(140, 60, 200, .55) 60%, rgba(110, 40, 180, 0));
+  opacity: 0;
+  transform: scale(.3);
+  animation: pc-puff 850ms ease-out forwards;
+}
+/* Spread the circles across the sprite box; each gets its own size, start
+   delay and drift so the cloud reads as a puff, not a row of dots. */
+.poison-cloud .pc:nth-child(1) { left: 6%;  width: 34px; height: 34px; animation-delay: 0ms;   --pc-drift: -8px; }
+.poison-cloud .pc:nth-child(2) { left: 30%; width: 46px; height: 46px; animation-delay: 90ms;  --pc-drift: 6px; }
+.poison-cloud .pc:nth-child(3) { left: 56%; width: 30px; height: 30px; animation-delay: 180ms; --pc-drift: -5px; }
+.poison-cloud .pc:nth-child(4) { left: 74%; width: 40px; height: 40px; animation-delay: 60ms;  --pc-drift: 10px; }
+.poison-cloud .pc:nth-child(5) { left: 42%; width: 26px; height: 26px; animation-delay: 260ms; --pc-drift: -12px; }
+@keyframes pc-puff {
+  0%   { opacity: 0;   transform: translateY(0)     scale(.3); }
+  25%  { opacity: .9; }
+  60%  { opacity: .55; transform: translateY(-34px) scale(1); }
+  100% { opacity: 0;   transform: translateY(-58px) scale(1.25); translate: var(--pc-drift, 0) 0; }
+}
+/* Burn burst animation (Tommy): the fire sibling of the poison cloud — when
+   a move carrying `burn` stacks (Flaming Feathers) lands, game.js overlays
+   a few fiery embers on the TARGET's sprite that flare up, flicker and fade
+   out. Same absolutely-positioned, self-removing overlay recipe: no layout
+   shift (the combatant-card no-shift rule), purely cosmetic. */
+.burn-burst {
+  position: absolute;
+  inset: -10% -15%;
+  pointer-events: none;
+  z-index: 3;
+}
+.burn-burst .be {
+  position: absolute;
+  bottom: 6%;
+  /* A flame teardrop: round at the bottom, tapered to a point at the top. */
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 50% 72%, rgba(255, 214, 130, .95), rgba(240, 130, 60, .8) 45%, rgba(210, 70, 40, .45) 70%, rgba(180, 50, 30, 0));
+  opacity: 0;
+  transform: scale(.3);
+  animation: be-flicker 850ms ease-out forwards;
+}
+/* Spread the embers across the sprite box; each gets its own size, start
+   delay and drift so the burst reads as flames, not a row of dots. */
+.burn-burst .be:nth-child(1) { left: 8%;  width: 26px; height: 38px; animation-delay: 0ms;   --be-drift: -7px; }
+.burn-burst .be:nth-child(2) { left: 30%; width: 34px; height: 50px; animation-delay: 80ms;  --be-drift: 5px; }
+.burn-burst .be:nth-child(3) { left: 52%; width: 24px; height: 34px; animation-delay: 170ms; --be-drift: -4px; }
+.burn-burst .be:nth-child(4) { left: 72%; width: 30px; height: 44px; animation-delay: 50ms;  --be-drift: 9px; }
+.burn-burst .be:nth-child(5) { left: 42%; width: 20px; height: 28px; animation-delay: 250ms; --be-drift: -11px; }
+@keyframes be-flicker {
+  0%   { opacity: 0;   transform: translateY(0)      scale(.3); }
+  20%  { opacity: .95; transform: translateY(-10px)  scale(.8); }
+  45%  { opacity: .8;  transform: translateY(-24px)  scale(1); }
+  65%  { opacity: .85; transform: translateY(-30px)  scale(.92); }
+  100% { opacity: 0;   transform: translateY(-52px)  scale(.55); translate: var(--be-drift, 0) 0; }
+}
+/* Drown splash animation (Tommy): the water sibling of the burn burst — when
+   a monster takes DROWN damage at the beginning of its turn, game.js overlays
+   a few water droplets on the DROWNING monster's sprite that hop up, hang and
+   fall back. Same absolutely-positioned, self-removing overlay recipe: no
+   layout shift (the combatant-card no-shift rule), purely cosmetic. */
+.drown-splash {
+  position: absolute;
+  inset: -10% -15%;
+  pointer-events: none;
+  z-index: 3;
+}
+.drown-splash .ds {
+  position: absolute;
+  bottom: 10%;
+  /* A droplet: a teardrop with the point at the TOP (rotate 45deg tips the
+     classic rounded-corner drop over onto its side). */
+  border-radius: 0 50% 50% 50%;
+  background: radial-gradient(circle at 62% 62%, rgba(190, 228, 250, .95), rgba(90, 168, 224, .85) 55%, rgba(50, 110, 180, .4) 80%, rgba(40, 90, 150, 0));
+  opacity: 0;
+  transform: rotate(45deg) scale(.3);
+  animation: ds-splash 900ms ease-out forwards;
+}
+/* Spread the droplets across the sprite box; each gets its own size, start
+   delay and drift so the splash reads as water, not a row of dots. */
+.drown-splash .ds:nth-child(1) { left: 10%; width: 16px; height: 16px; animation-delay: 0ms;   --ds-drift: -8px; }
+.drown-splash .ds:nth-child(2) { left: 32%; width: 22px; height: 22px; animation-delay: 90ms;  --ds-drift: 6px; }
+.drown-splash .ds:nth-child(3) { left: 54%; width: 14px; height: 14px; animation-delay: 170ms; --ds-drift: -5px; }
+.drown-splash .ds:nth-child(4) { left: 72%; width: 19px; height: 19px; animation-delay: 40ms;  --ds-drift: 10px; }
+.drown-splash .ds:nth-child(5) { left: 44%; width: 12px; height: 12px; animation-delay: 240ms; --ds-drift: -11px; }
+@keyframes ds-splash {
+  0%   { opacity: 0;   transform: rotate(45deg) translateY(0)     scale(.3); }
+  25%  { opacity: .95; transform: rotate(45deg) translateY(-14px) scale(.85); }
+  50%  { opacity: .85; transform: rotate(45deg) translateY(-26px) scale(1); }
+  75%  { opacity: .7;  transform: rotate(45deg) translateY(-12px) scale(.9); }
+  100% { opacity: 0;   transform: rotate(45deg) translateY(6px)   scale(.5); translate: var(--ds-drift, 0) 0; }
+}
+/* Idle bob (Tommy): while combat is on screen both combatant sprites float
+   gently up and down, like the idle sway in Pokémon. Scoped to .screen-battle
+   (the battle arena wrapper) so it only runs during combat; battle-view is
+   hidden outside combat anyway. The enemy gets a negative animation-delay so
+   the two monsters don't bob in lockstep. .faint monsters stop bobbing (the
+   animation is removed). CSS animations override normal declarations, so the
+   strike classes explicitly cancel the animation (animation: none) and
+   restate their own transforms. */
+@keyframes sprite-idle-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.screen-battle .sprite:not(.faint) { animation: sprite-idle-bob 2.6s ease-in-out infinite; }
+.screen-battle #enemy-sprite { animation-delay: -1.3s; }
+/* A striking/hit monster holds its pose instead of bobbing. */
+.screen-battle .sprite.attack,
+.screen-battle .sprite.hit { animation: none; }
+.screen-battle .sprite.attack { transform: translateY(-6px) scale(1.08); }
+.screen-battle .sprite.hit { transform: translateX(6px) scale(.95); }
+.cname { font-size: 30px; font-weight: 600; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Elemental-level badge beneath a combatant's name ("⚡ Level 1 Electric").
+   (The per-turn energy hint under the energy chips was removed — Tommy.)
+   FIXED-HEIGHT CONTAINER (Tommy): like the status row, min-height reserves
+   could still reflow when the rendered badge outgrew the reserve. The row
+   is a fixed-height position:relative slot and the badge inside it is
+   position:absolute, so the level badge appearing can never push the HP
+   bar, status row or anything else. */
+.meta-row {
+  position: relative;
+  font-size: 26px;
+  color: var(--muted);
+  margin-top: 4px;
+  height: 42px; /* one-badge reserve; :has() below grows it per badge count */
+}
+.meta-row .type-badge {
+  /* Static flow badges inside a centered flex row (Tommy): the Elemental
+     Mutation can add a second type badge ("Level 1 Grass" + "Level 1
+     Fire") — absolutely positioning every badge at the same centre point
+     stacked them on top of each other, unreadable. The badges now sit in
+     normal flex flow instead (the row is still a fixed-height slot in the
+     combatant card, so nothing in the flow reflows when they appear). */
+  margin: 0;
+  font-size: 24px;
+  white-space: nowrap;
+}
+/* The row IS the flex container (Tommy): badges wrap side by side on wide
+   screens and stack into separate lines on narrow ones — never on top of
+   each other. The fixed height grows with the badge count: :has() picks
+   the reserve from how many badges are in the row (1 → 42px as before,
+   each extra badge adds a 33px line: 24px text + 6px padding + 3px gap).
+   On engines without :has() the row simply keeps its 42px reserve. */
+.meta-row:has(.type-badge) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  column-gap: 6px;
+  row-gap: 3px;
+}
+.meta-row:has(.type-badge:nth-child(2)) { height: 75px; }
+.meta-row:has(.type-badge:nth-child(3)) { height: 108px; }
+.meta-row:has(.type-badge:nth-child(4)) { height: 141px; }
+
+/* Status row (Tommy): the debuff readout under a combatant's HP text —
+   today the poison badge. A small purple pill (the --poison element colour)
+   showing "☠️ ×N" stacks; its title attribute carries the hover summary of
+   the debuff's effect. FIXED-HEIGHT CONTAINER (Tommy): min-height reserves
+   alone could still reflow when a rendered badge was taller than the
+   reserve. Instead the row is now a position:relative slot with a FIXED
+   height that participates in normal flow, and the badge inside it is
+   position:absolute — so no matter how many rows/tags ever land in here,
+   nothing in the normal flow can reflow when they appear. */
+.status-row {
+  position: relative;
+  height: 40px;
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+.status-badge {
+  display: inline-block;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(180, 138, 240, .2);
+  color: var(--poison);
+  border: 1px solid rgba(180, 138, 240, .5);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 22px;
+  cursor: help; /* the hover title is the summary */
+}
+/* The poison badge is interactive (Tommy): hover/tap opens the detail tip
+   via the shared #mut-tip mechanism (wireMutationTags) — a pointer cursor
+   and a soft hover tint signal the tap target, same as the mut tags. */
+.poison-badge { cursor: pointer; transition: background .12s ease; }
+.poison-badge:hover { background: rgba(180, 138, 240, .35); }
+/* The web badge (Tommy): the Web debuff's 🕸️ pill. The status-row badge is
+   absolutely positioned, so a side carrying BOTH debuffs would stack the two
+   pills on top of each other — offset each from the centred point instead.
+   The web badge wears the same silk-grey tint; the poison badge keeps its
+   purple. */
+.status-row .status-badge { transform: none; }
+.status-row .poison-badge { left: 4px; }
+.status-row .web-badge { left: auto; right: 4px; }
+/* A single badge on a side still reads centred. */
+.status-row .poison-badge:only-child,
+.status-row .web-badge:only-child { left: 50%; right: auto; transform: translateX(-50%); }
+/* The Puffed-Up badge (Tommy): the Puff Up self-buff tag in the status row.
+   It can sit beside BOTH debuff pills without colliding, so it wears a
+   shorter centred position of its own (the row reserves 40px of height — the
+   pill fits inside). Tinted like the poison family but shifted toward the
+   defensive green-gold: a shield emoji leads the label. */
+.status-row .puff-badge { left: 50%; right: auto; transform: translateX(-50%); }
+.puff-badge { cursor: pointer; transition: background .12s ease; color: var(--accent); background: rgba(90, 209, 160, .14); border-color: rgba(90, 209, 160, .5); }
+.puff-badge:hover { background: rgba(90, 209, 160, .3); }
+/* The Icicle-Field badge (Tommy): the Icicle Field self-buff tag in the
+   status row — same centred slot as the puff badge (only one self-buff can
+   hold at a time in practice). Tinted in the Ice element colour. */
+.status-row .frost-badge { left: 50%; right: auto; transform: translateX(-50%); }
+.frost-badge { cursor: pointer; transition: background .12s ease; color: var(--ice); background: rgba(127, 212, 232, .14); border-color: rgba(127, 212, 232, .5); }
+.frost-badge:hover { background: rgba(127, 212, 232, .3); }
+/* The Rime-Charge badge (Tommy): the Rime Charge self-buff tag in the
+   status row — same centred slot as the puff/frost badges (only one
+   self-buff can hold at a time in practice). Tinted in the Ice element
+   colour. */
+.status-row .rime-badge { left: 50%; right: auto; transform: translateX(-50%); }
+.rime-badge { cursor: pointer; transition: background .12s ease; color: var(--ice); background: rgba(127, 212, 232, .14); border-color: rgba(127, 212, 232, .5); }
+.rime-badge:hover { background: rgba(127, 212, 232, .3); }
+.web-badge { cursor: pointer; transition: background .12s ease; color: #d9d9e3; background: rgba(217, 217, 227, .12); border-color: rgba(217, 217, 227, .45); }
+.web-badge:hover { background: rgba(217, 217, 227, .25); }
+/* The Chill badge (Tommy): the Chill debuff's ❄️ pill in combat. Tinted in
+   the Ice element colour — the same silk-frost family as the Web pill. */
+.chill-badge { cursor: pointer; transition: background .12s ease; color: var(--ice); background: rgba(127, 212, 232, .12); border-color: rgba(127, 212, 232, .45); }
+.chill-badge:hover { background: rgba(127, 212, 232, .25); }
+/* The Daze badge (Tommy): the Daze debuff's 💫 pill in combat (Hypnotic
+   Gaze) — beside the Chill pill. Tinted in the Psychic element colour (the
+   debuff rides a Psychic move). */
+.daze-badge { cursor: pointer; transition: background .12s ease; color: var(--psychic); background: rgba(240, 138, 180, .12); border-color: rgba(240, 138, 180, .45); }
+/* The Tendrils badges (Tommy): Mind Tendrils' pills on the combatant cards —
+   TEXT-ONLY "Tendrils" pills (NO icon, NO number — a flat ±2, not stacks),
+   one on the target's card (debuff) and one on the user's (buff) while the
+   effect holds. Psychic element colour like Daze; interactive shared-tip
+   wiring (hover desktop / tap mobile), pointer cursor + hover tint. */
+.status-row .tendrils-badge { left: 50%; right: auto; transform: translateX(-50%); }
+.tendrils-badge { cursor: pointer; transition: background .12s ease; color: var(--psychic); background: rgba(240, 138, 180, .14); border-color: rgba(240, 138, 180, .5); }
+.tendrils-badge:hover { background: rgba(240, 138, 180, .3); }
+.daze-badge:hover { background: rgba(240, 138, 180, .25); }
+/* The Burn badge (Tommy): the Burn debuff's 🔥 pill in combat — the fourth
+   status-row debuff pill (beside ☠️/🕸️/❄️). Tinted in the Fire element
+   colour. NOTE: the status-row left/right offset rules above only cover the
+   poison and web pills — with four debuff pills the row is crowded; revisit
+   the badge offsets if Tommy reports overlaps. */
+.burn-badge { cursor: pointer; transition: background .12s ease; color: var(--fire); background: rgba(224, 122, 90, .12); border-color: rgba(224, 122, 90, .45); }
+.burn-badge:hover { background: rgba(224, 122, 90, .25); }
+/* The Drown badge (Tommy): the Drown debuff's 🌊 pill in combat (Gush) —
+   beside the Burn pill. Tinted in the Water element colour — Drown ticks
+   like Burn but bites for 10% of max HP per stack. */
+.drown-badge { cursor: pointer; transition: background .12s ease; color: var(--water); background: rgba(90, 168, 224, .12); border-color: rgba(90, 168, 224, .45); }
+.drown-badge:hover { background: rgba(90, 168, 224, .25); }
+/* The Heat badge (Tommy): the Heat buff's ♨️ pill in combat (Chill's
+   opposite) — beside the Burn pill. Tinted in the Fire element colour. */
+.heat-badge { cursor: pointer; transition: background .12s ease; color: var(--fire); background: rgba(224, 122, 90, .12); border-color: rgba(224, 122, 90, .45); }
+.heat-badge:hover { background: rgba(224, 122, 90, .25); }
+/* The Armor badge (Tommy): Shell Smash's 🛡️ pill in combat — beside the
+   Heat pill. Tinted in the Grass element colour (the Armor buff rides a
+   Grass move). */
+.armor-badge { cursor: pointer; transition: background .12s ease; color: var(--grass); background: rgba(122, 199, 79, .12); border-color: rgba(122, 199, 79, .45); }
+.armor-badge:hover { background: rgba(122, 199, 79, .25); }
+/* The Corrode badge (Tommy): the Corrode debuff's 🧪 pill in combat
+   (Gecko Spit) — beside the Armor pill. Tinted in the Grass element colour
+   (the Corrode debuff rides a Grass move, like the Armor buff). */
+.acid-badge { cursor: pointer; transition: background .12s ease; color: var(--grass); background: rgba(122, 199, 79, .12); border-color: rgba(122, 199, 79, .45); }
+.acid-badge:hover { background: rgba(122, 199, 79, .25); }
+/* The Exposed badge (Tommy): the Exposed debuff's ⚡ pill in combat
+   (Lightning Dive) — beside the Corrode pill. Tinted in the Electric element
+   colour (the debuff rides an Electric move). */
+.exposed-badge { cursor: pointer; transition: background .12s ease; color: var(--electric); background: rgba(242, 193, 78, .12); border-color: rgba(242, 193, 78, .45); }
+.exposed-badge:hover { background: rgba(242, 193, 78, .25); }
+/* The Charge badge (Tommy): Charge Up's ⚡ pill in combat (Joltpaw) —
+   beside the Exposed pill. Tinted in the Electric element colour — the
+   Charge counter rides an Electric move. */
+.charge-badge { cursor: pointer; transition: background .12s ease; color: var(--electric); background: rgba(242, 193, 78, .12); border-color: rgba(242, 193, 78, .45); }
+.charge-badge:hover { background: rgba(242, 193, 78, .25); }
+/* The move-meta-line rider words (Tommy): the "Poison" / "Web" segments at
+   the end of every move box's meta line are INTERACTIVE — hovering (mouse)
+   or pressing (touch) them shows what the debuff means via the shared
+   #mut-tip mechanism (wireMutationTags). A dotted underline signals
+   "hoverable word"; each rider wears its debuff's colour, like the combat
+   badges do. */
+.mv-rider {
+  cursor: pointer;
+  border-bottom: 1px dotted currentColor;
+  transition: opacity .12s ease;
+}
+.mv-rider:hover { opacity: .75; }
+/* The "Resilience" stat word (Tommy): in every stat block the word itself is
+   a hover/tap trigger for the species' Resilience roll range (the shared
+   #mut-tip mechanism, .res-range in wireMutationTags). A dotted underline —
+   the SAME interactive-word cue as .mv-rider — signals "hoverable word". */
+.res-range {
+  cursor: pointer;
+  border-bottom: 1px dotted currentColor;
+}
+/* The rolled Resilience NUMBER in the genetic tip (Tommy): colour-coded
+   against the species range midpoint — above average green, average gold,
+   below average red. No verdict word: the colour alone tells the story. */
+/* The genetic tip's coloured words (Tommy): "Genetic Variation:" and the
+   "…'s Genetic:" lead-in wear a DEEP purple (the Psychic pink #f08ab4 read
+   too pink for text), the rolled/range numbers keep their verdict colours,
+   and the MONSTER NAME stays white (plain .brk-line text). SCOPED to
+   #mut-tip: the tip's own "#mut-tip .brk-line { color: #fff }" rule is an ID
+   selector and would otherwise OUTSPECIFY these plain class rules — every
+   word would render white inside the tip. */
+#mut-tip .res-label { color: #9d5ce0; }
+#mut-tip .res-num { font-weight: 600; }
+#mut-tip .res-num.res-above { color: var(--green, #5ad1a0); }
+#mut-tip .res-num.res-avg { color: var(--gold); }
+#mut-tip .res-num.res-below { color: var(--danger); }
+/* The Resilience roll range on the stat VALUE itself (Tommy): a ranged
+   species' compendium card shows "9-10" — the LOW end red, the HIGH end
+   green, matching the genetic tip's verdict palette (.res-num classes). */
+.m-stat .v .res-num { font-weight: 700; }
+.m-stat .v .res-num.res-below { color: var(--danger); }
+.m-stat .v .res-num.res-above { color: var(--green, #5ad1a0); }
+/* The Puff Up rule line (Tommy): the move's own name as one more line under
+   the meta line — WHITE in every box that carries it (combat move button,
+   hit-roll popup textbox, compendium/starter Starting Ability box). Hover
+   or tap shows the full rule via the shared #mut-tip mechanism. INLINE-BLOCK
+   (Tommy): it still sits on its own line, but the tip's hit area hugs the
+   words "Puff Up" — hovering the empty space beside them in the same row
+   does NOT show the tip. The selectors double up on .mt (Tommy): the
+   ".move-grid .btn .mt", ".hitroll-move-box .mt" and ".m-move-box .mt"
+   rules below set display: block with the SAME specificity — without the
+   extra class here those later rules would win and the full-width block
+   would stretch the hover area back across the whole row. */
+.move-grid .btn .mt.mv-rules-line,
+.hitroll-move-box .mt.mv-rules-line,
+.m-move-box .mt.mv-rules-line,
+.pop-move-box .mt.mv-rules-line {
+  display: inline-block;
+  margin-top: 3px;
+  color: #fff;
+}
+/* The inline "Puffed Up" state word (Tommy): on the compendium/starter
+   card's meta line ("Cost: ☠️ 1 · Power 35 · Gain Puffed Up") it is WHITE
+   too — and so is the verb "Gain" before it ("Gain" rides .mv-rule-inline
+   for the colour but is NOT .mv-rider, so it is plain text, not hoverable),
+   like the rule lines above — it would otherwise inherit the muted .mt.
+   DESCENDANT selector (Tommy fix): the span sits INSIDE the .mt div here
+   (the .mv-rules-line spans carry .mt on themselves — this one does not). */
+.m-move-box .mt .mv-rule-inline { color: #fff; }
+.poison-rider { color: var(--poison); }
+.web-rider { color: #d9d9e3; }
+.chill-rider { color: var(--ice); }
+/* The Daze rider (Tommy): Hypnotic Gaze's "· +1 Daze" word — in the
+   Psychic element colour, like its combat badge. */
+.daze-rider { color: var(--psychic); }
+/* The Tendrils rider (Tommy): Mind Tendrils' "· Tendrils" word — in the
+   Psychic element colour, like Daze. NO "+N" stack count and NO icon: only
+   the WORD "Tendrils" carries .mv-rider (hover/tap tip). */
+.tendrils-rider { color: var(--psychic); }
+.burn-rider { color: var(--fire); }
+.drown-rider { color: var(--water); }
+.heat-rider { color: var(--fire); }
+.armor-rider { color: var(--grass); }
+.acid-rider { color: var(--grass); }
+/* The Exposed rider (Tommy): Lightning Dive's "· +1 Exposed" word in the
+   Electric element colour, like its combat badge. */
+.exposed-rider { color: var(--electric); }
+/* The Charge rider (Tommy): Charge Up's "Gain +1 Charge" word — GOLD, like
+   the Power segment (the meta line's base grey left the word dull; the
+   rider word wears the same gold as the power number). */
+.charge-rider { color: var(--gold, #f4c95d); }
+/* The poison rider's stacks count (Tommy): "+N" in front of the word
+   "Poison" — same debuff colour, but it is NOT .mv-rider, so the tip's
+   hover/tap area hugs the WORD only ("Cost: ☠️ 1 · Power 30 · +10 Poison"). */
+.mv-poison-stack { color: var(--poison); }
+/* Same for the Web rider's "+N" count (Tommy): plain text in the Web
+   rider's colour — only the WORD "Web" carries .mv-rider, so the tip's
+   hover/tap area hugs the word ("Cost: 🍃 1 · Power 20 · +1 Web"). */
+.mv-web-stack { color: #d9d9e3; }
+/* Same for the Chill rider's "+N" count (Tommy): plain text in the Ice
+   colour — only the WORD "Chill" carries .mv-rider, so the tip's hover/tap
+   area hugs the word ("Cost: Free · Power 30 · +1 Chill"). */
+.mv-chill-stack { color: var(--ice); }
+/* Same for the Daze rider's "+N" count (Tommy): plain text in the Psychic
+   colour — only the WORD "Daze" carries .mv-rider ("Cost: Free · Power 35 ·
+   +1 Daze"). */
+.mv-daze-stack { color: var(--psychic); }
+/* Same for the Burn rider's "+N" count (Tommy): plain text in the Fire
+   colour — only the WORD "Burn" carries .mv-rider ("Cost: 🔥 1 · Power 10 ·
+   +10 Burn"). */
+.mv-burn-stack { color: var(--fire); }
+/* Same for the Drown rider's "+N" count (Tommy): plain text in the Water
+   colour — only the WORD "Drown" carries .mv-rider ("Cost: 💧 1 · Power 30 ·
+   +2 Drown"). */
+.mv-drown-stack { color: var(--water); }
+/* Same for the Heat rider's "+N" count (Tommy): plain text in the Fire
+   colour — only the WORD "Heat" carries .mv-rider ("Cost: Free · Power 30 ·
+   +1 Heat"). */
+.mv-heat-stack { color: var(--fire); }
+/* Same for the Armor rider's "+N" count (Tommy): plain text in the Grass
+   colour — only the WORD "Armor" carries .mv-rider ("Cost: Free · Power 40 ·
+   +5 Armor"). */
+.mv-armor-stack { color: var(--grass); }
+/* Same for the Corrode rider's "+N" count (Tommy): plain text in the Grass
+   colour — only the WORD "Corrode" carries .mv-rider ("Cost: Free · Power
+   35 · +1 Corrode"). */
+.mv-acid-stack { color: var(--grass); }
+/* The Charge stack count in the move-meta-line rider (Tommy): Charge Up's
+   "+1 Charge" — tinted in the Electric element colour. */
+.mv-charge-stack { color: var(--electric); }
+/* The "Gain" verb (Tommy): on self-applied rider lines ("· Gain +1 Heat",
+   "· Gain +5 Armor", "· Gain +1 Exposed") the word "Gain" is WHITE — the
+   same colour as the state line's "Gain", never the muted meta-line grey.
+   PLAIN text (no .mv-rider): only the buff/debuff word is hover/tap-
+   interactive. */
+.mv-gain-word { color: #fff; }
+/* The move's effect-description text (Tommy, GENERAL RULE): in move text
+   boxes, text that DESCRIBES a move's effect is WHITE — never the muted
+   meta-line grey. First user: Charge Up's burst sentence ("Then, if
+   MONSTERNAME has 2 Charges, spend them to deal an extra 35 damage").
+   Future effect sentences in the meta line follow the same shape. */
+.mv-effect-word { color: #fff; }
+/* Same for the Exposed rider's "+N" count (Tommy): plain text in the
+   Electric colour — only the WORD "Exposed" carries .mv-rider ("Cost: Free ·
+   Power 65 · +1 Exposed"). */
+.mv-exposed-stack { color: var(--electric); }
+/* (The status-row offset rules above only apply inside .status-row — the
+   popup footer's .web-line pill resets to a normal inline pill.) */
+.vs { font-size: 34px; color: var(--muted); font-weight: 700; }
+
+/* Battle view layout (Tommy): during combat #battle-view is absolutely
+   positioned over the expedition section (its containing block,
+   #screen-root), so it always spans exactly the visible screen area — the
+   arena/progress/button content above used to push the log far below the
+   fold on phones, leaving it mid-screen. The stage header, progress dots,
+   arena and move buttons live in .battle-scroll-top, which scrolls internally
+   when they are taller than the space available. The Battle Log section sits
+   OUTSIDE that scroll area with margin-top: auto, pinned to the bottom of the
+   battle view at its natural compact height — so the log stays near the
+   bottom of the screen while the arena/buttons scroll above it. The
+   expedition lobby keeps normal flow (it is hidden during battle). */
+#screen-expedition {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+#battle-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.battle-scroll-top {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.battle-log-section {
+  margin-top: auto;
+  padding-top: 32px;
+  flex-shrink: 0;
+}
+.screen .battle-log-title {
+  font-size: 30px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  /* Centered over the FIRST move-button column (Tommy) — same as
+     .move-title: half width, centered text. */
+  width: 50%;
+  text-align: center;
+  /* Pure white text (Tommy), like the ".Moves" title above the move
+     buttons. The .screen prefix is REQUIRED: this title is an h3 inside
+     #battle-view (it lives in the expedition screen), so ".screen h3 {
+     color: var(--muted) }" (0-1-1) would otherwise override the plain
+     class (0-1-0) and render it grey. */
+  color: #fff;
+}
+
+.log {
+  /* Combat log: fixed height showing 6 lines (6 x 30px x 1.5), newest
+     line at the bottom, older lines scroll up inside the box. */
+  height: calc(6 * 30px * 1.5 + 16px);
+  overflow-y: auto;
+  font-size: 30px;
+  line-height: 1.5;
+}
+.log .log-line { margin: 0; }
+.log .good { color: var(--accent); }
+.log .bad { color: var(--danger); }
+.log .info { color: var(--muted); }
+/* The "[Enemy]" prefix tag in the battle log: red, while the rest of the
+   message keeps its default (white) colour. */
+.log .enemy-tag { color: var(--danger); }
+/* The initiative log line mirrors the popup's colours (Tommy): key numbers
+   gold — the same gold as .initiative-speed-num / .initiative-total b — and
+   the order sentence GREEN when the player goes first, RED when the enemy
+   does, matching .initiative-order .win / .lose in the popup. */
+/* The "Initiative rolls:" header above the initiative roll lines is WHITE
+   (Tommy) — the roll lines below it are muted, so the header needs the
+   default text color instead. */
+.log .log-init-header { color: var(--text, #fff); }
+.log .log-gold { color: var(--gold, #f4c95d); }
+.log .log-total { font-weight: 700; }
+.log .log-total.win { color: var(--accent); }
+.log .log-total.lose { color: var(--danger, #e06a6a); }
+.log .log-order { font-weight: 700; }
+.log .log-order.win { color: var(--accent); }
+.log .log-order.lose { color: var(--danger, #e06a6a); }
+/* The outcome line keeps its plain green/red colour, WITHOUT any pulse/glow
+   (Tommy): the glow was removed from both the popup and the battle log. */
+/* Resistance feedback owner tags (Tommy): "Enemy's resists …" / "Your
+   monster is weak to …" — the owner wears the same color split as the
+   hit-roll popup: the enemy red, the player's monster green. */
+.log .log-res-enemy { color: var(--danger, #e06a6a); font-weight: 700; }
+.log .log-res-player { color: var(--accent); font-weight: 700; }
+
+/* "<Monster>'s Moves" title above the player's move buttons (Tommy) —
+   pure white. The rule carries a .screen-ancestor prefix so it OUTRANKS
+   ".screen h3 { color: var(--muted) }" — the title sits inside the ranch
+   screen's h3 flow, so the plain .move-title class lost and rendered grey. */
+.screen .move-title {
+  font-size: 30px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 8px;
+  /* Centered over the FIRST move-button column (Tommy): the move grid is a
+     2-column grid, so half the grid width is the first column's center. */
+  text-align: center;
+  width: 50%;
+}
+.move-title:empty { display: none; }
+.move-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.move-grid .btn { padding: 12px; font-size: 30px; }
+/* Battle move button layout: move name on its own top line, then the
+   elemental/category tags, then "Power N · Cost …" on one muted line. */
+.move-grid .btn .mv-name { display: block; margin-bottom: 4px; }
+.move-grid .btn .mt { display: block; font-size: 26px; color: var(--muted); margin-top: 5px; }
+/* The Puff Up rule line (Tommy): moves carrying `rules` render their own
+   name as one more muted line under "Power N · Cost …". Hovering (desktop)
+   or pressing/tapping it shows the full rule via the shared #mut-tip
+   mechanism — it already wears .mv-rider, so the dotted underline and the
+   click guard ("show the tip, don't use the move") come for free. */
+/* The "Power N · Cost …" line: Power segment in yellow (.mp), cost segment
+   in green (.mc) — the rest of the line stays muted. */
+.move-grid .btn .mt .mp { color: var(--gold, #f4c95d); }
+.move-grid .btn .mt .mc { color: var(--accent); }
+/* A move that is AVAILABLE to be used (payable, not busy) gets a WHITE
+   border (Tommy) — the combat move buttons and hit-roll textbox wear a
+   neutral white, like the hit-roll popup's .hitroll-move-box. The stat
+   popup (.pop-move-box) and compendium (.m-move-box) stay blue. */
+.move-grid .btn:not(:disabled) { border: 2px solid #fff; }
+/* Starting-ability glow (Tommy): after Professor Herb's energy-tutorial
+   message is dismissed in the Training Slime fight, the starting-ability
+   move button pulses this green "press me" glow until the player clicks it
+   (doPlayerMove removes the class). Same glow recipe as the green roll
+   buttons (.initiative-roll-btn / roll-btn-glow); the border is already the
+   green --accent, so the box-shadow pulse reads as an enticement without
+   touching any other move button. Cosmetic only — never gates the flow. */
+.move-grid .btn.ability-glow:not(:disabled) {
+  animation: ability-glow-pulse 1.4s ease-in-out infinite;
+}
+@keyframes ability-glow-pulse {
+  0%, 100% { box-shadow: 0 0 4px 0 rgba(90, 209, 160, .35); }
+  50%      { box-shadow: 0 0 16px 4px rgba(90, 209, 160, .75); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .move-grid .btn.ability-glow { animation: none; }
+}
+
+/* Energy (COMBAT_MECHANICS.md §3): the combatant's stored energy per type,
+   shown under each HP bar; move buttons show what a move costs. */
+.energy-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  margin-top: 6px;
+  /* Bottom breathing room (Tommy): the row is the combatant box's last
+     child and the box has no padding, so the chips' bottom edge used to sit
+     flush against the box border — when both were gold (active box + energy
+     flash) they merged into one line. The margin keeps them apart. */
+  margin-bottom: 8px;
+  font-size: 26px;
+  /* FIXED-HEIGHT CONTAINER (Tommy): the row used to grow from one line
+     ("Energy: 0") to two chip lines when energy was stored, shifting the
+     whole combatant card. Now it keeps a fixed height — two chip lines
+     (2 x 26px x 1.45 + 8px gap ≈ 84px) — and the chips are absolutely
+     positioned inside it, so energy changes can never reflow the layout. */
+  height: 84px;
+  position: relative;
+}
+.energy-row > * {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+/* Chips stack one per line, centered, from the top of the fixed-height
+   row (Tommy). The row is a flex container but its children are absolute,
+   so each chip is laid out manually by its index: line 1 at top: 0,
+   line 2 below it (38px = 26px font x 1.45 line-height), keeping the
+   original flex gap. */
+.energy-row > .energy-chip:nth-child(1),
+.energy-row > .energy-empty:nth-child(1) { top: 0; }
+.energy-row > .energy-chip:nth-child(n+2) { top: 38px; }
+.energy-row .energy-chip {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+.energy-row .energy-empty { color: var(--muted); }
+.switch-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+/* ---------- Bottom tab bar ---------- */
+#tabbar {
+  flex: 0 0 auto;
+  display: flex;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 0 12px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 36px;
+  cursor: pointer;
+}
+.tab span { font-size: 26px; font-weight: 600; }
+.tab.active { color: var(--accent); }
+
+/* ---------- Modal ---------- */
+/* Standard popup-window design: every modal/popup dialog (.modal) gets a
+   gold border, matching the HOW TO PLAY popup. Apply class="modal" to the
+   panel element of any new popup window. */
+.modal {
+  border: 3px solid var(--gold);
+}
+
+#modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  /* 61 (Tommy): the shared detail popup sits ABOVE every other layer —
+     the mutation lab (55), the howto/professor/celebration stack (56-58)
+     and the toast (60) — so tapping a monster's portrait inside the lab
+     shows its stats in FRONT of the lab. */
+  z-index: 61;
+}
+#modal {
+  width: 100%;
+  max-width: 420px;
+  max-height: 85%;
+  overflow-y: auto;
+  border-radius: 18px;
+  margin: 0;
+  animation: modal-pop .3s ease;
+}
+/* Two-column detail cards need a bit more width */
+#modal:has(.m-detail) { max-width: 640px; }
+@keyframes modal-pop {
+  from { transform: scale(.85); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+#modal .stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 0;
+}
+#modal .stat {
+  background: var(--panel-2);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+#modal .stat .v { font-weight: 700; font-size: 40px; }
+#modal .stat .k { font-size: 26px; color: #fff; text-transform: uppercase; }
+
+/* ---------- In-game Compendium popup (top bar 📖 button) ---------- */
+/* Same gold-bordered .modal convention as other popups; opens over the game
+   so players never have to exit to the main menu. */
+#compendium-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+#compendium-modal {
+  width: 100%;
+  /* Nearly full screen width: fills the overlay minus its small side padding */
+  max-width: none;
+  max-height: 85%;
+  border-radius: 18px;
+  margin: 0;
+  /* Centered like every other popup. (align-self: flex-start would pin the
+     panel to the top edge instead.) The body scrolls inside, so content
+     overflow can never push the header out of view. */
+  /* The panel itself no longer scrolls — only its body does, so the header
+     with the title and the red X stays fixed at the top. */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modal-pop .3s ease;
+}
+#compendium-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 6px;
+  flex: 0 0 auto;
+}
+/* Invisible spacer balancing the X button so the title stays truly centered */
+.close-x-spacer { width: 56px; height: 56px; flex: 0 0 auto; }
+#compendium-modal-title {
+  /* min-width:0 lets the title shrink (wrapping if needed) so the X button
+     never gets pushed out of the panel. */
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  font-size: 38px;
+  font-weight: 800;
+}
+#compendium-modal-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 8px;
+}
+#compendium-modal .card { cursor: pointer; }
+#compendium-modal .card:active { transform: scale(.985); }
+
+/* ---------- Professor's opening greeting (new game) ---------- */
+#prof-intro-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 56; /* just above the howto overlay's 55, in case of overlap */
+}
+#prof-intro-modal {
+  width: 100%;
+  max-width: 780px;
+  border-radius: 18px;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: modal-pop .3s ease;
+}
+.prof-intro-fig {
+  width: 160px;
+  height: 176px;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.4));
+  animation: professor-idle 3s ease-in-out infinite;
+}
+/* Her name, under the portrait */
+.prof-intro-name {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-align: center;
+  margin-top: -6px;
+}
+/* Speech bubble with a tail pointing down at Professor Herb */
+.prof-intro-bubble {
+  position: relative;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 20px;
+  font-size: 36px;
+  font-weight: 600;
+  text-align: center;
+  width: 100%;
+}
+.prof-intro-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  transform: translateX(-50%);
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-top: 12px solid var(--panel-2);
+}
+/* The green OK button — big, obvious, the only thing to tap */
+.btn.prof-intro-ok {
+  margin-top: 6px;
+  min-width: 220px;
+  padding: 14px 40px;
+  font-size: 40px;
+  font-weight: 800;
+  background: var(--accent);
+  border-color: var(--accent-dark);
+  color: #06251a;
+}
+.btn.prof-intro-ok:active { transform: translateY(1px) scale(.98); }
+
+/* ---------- Starter spotlight (Tommy): the first beat after the pick ----------
+   The chosen monster's icon zooms in huge at the screen centre, wiggles and
+   glows for ~1s, then fades out and the celebration popup takes over.
+   Top overlay layer (above the tip's 62/63) so nothing can cover the moment. */
+#starter-spotlight-overlay {
+  position: absolute;
+  inset: 0;
+  /* The radial warm glow sits ON TOP of a solid --bg base (Tommy): the
+     Quest menu behind stays completely blocked out during the zoom and
+     wiggle — the warm tint is decorative, never a see-through window. */
+  background: radial-gradient(circle at 50% 45%, rgba(20,14,0,.35), rgba(0,0,0,.85) 70%), var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 65; /* above #starter-celebrate-overlay (57) and the tips (62/63) */
+}
+#starter-spotlight-fig {
+  font-size: 200px;
+  line-height: 1;
+  will-change: transform, filter;
+  animation:
+    starter-spotlight-zoom .5s cubic-bezier(.2, 1.6, .4, 1) both,
+    starter-spotlight-wiggle .45s ease-in-out .5s 1,
+    starter-spotlight-glow .5s ease-in-out .5s 1 alternate;
+}
+/* Zoom in big — slight overshoot so it lands with a pop */
+@keyframes starter-spotlight-zoom {
+  0% { transform: scale(0) rotate(-12deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+/* The 1-second wiggle once the zoom has landed */
+@keyframes starter-spotlight-wiggle {
+  0% { transform: rotate(0deg) scale(1); }
+  12% { transform: rotate(-9deg) scale(1.04); }
+  25% { transform: rotate(8deg) scale(1.06); }
+  37% { transform: rotate(-7deg) scale(1.04); }
+  50% { transform: rotate(6deg) scale(1.05); }
+  62% { transform: rotate(-5deg) scale(1.03); }
+  75% { transform: rotate(3deg) scale(1.02); }
+  87% { transform: rotate(-2deg) scale(1.01); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+/* Golden glow pulsing while the icon wiggles (0.5s x2 = the same 1s) */
+@keyframes starter-spotlight-glow {
+  from { filter: drop-shadow(0 0 12px rgba(255,215,0,.7)) drop-shadow(0 0 30px rgba(255,190,0,.4)); }
+  to { filter: drop-shadow(0 0 28px rgba(255,235,130,1)) drop-shadow(0 0 70px rgba(255,200,0,.8)); }
+}
+/* ---------- Starter celebration (after choosing the starter) ----------
+   Professor Herb pops up next to the chosen monster with a congratulation
+   line and a green Continue button. Shares the greeting overlay's styles. */
+#starter-celebrate-overlay {
+  position: absolute;
+  inset: 0;
+  /* Matches the spotlight's dim (Tommy): the Quest screen behind stays
+     completely blocked out through the wiggle AND Professor Herb's message —
+     the two overlays use the identical backdrop so there is no visible
+     change between the fade-out and the popup, only the celebration pops in. */
+  background: radial-gradient(circle at 50% 45%, rgba(20,14,0,.35), rgba(0,0,0,.85) 70%), var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 57; /* above the professor intro's 56 */
+}
+#starter-celebrate-modal {
+  width: 100%;
+  max-width: 780px;
+  border-radius: 18px;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: modal-pop .3s ease;
+}
+/* The chosen monster — same emoji scale as the starter eggs */
+#starter-celebrate-fig {
+  font-size: 96px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.4));
+  animation: professor-idle 3s ease-in-out infinite;
+}
+#starter-celebrate-name {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-align: center;
+  margin-top: -6px;
+}
+
+/* ---------- Energy tutorial (training dummy fight) ----------
+   Professor Herb explains the per-turn energy rule after the Turn 1 banner
+   and the energy-gain flash. Same look as the greeting/starter popups. */
+#energy-tutorial-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 58; /* above the starter celebration's 57, in case of overlap */
+}
+#energy-tutorial-modal {
+  width: 100%;
+  max-width: 780px;
+  border-radius: 18px;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: modal-pop .3s ease;
+}
+/* The tutorial line is two paragraphs (Tommy) with inline highlights:
+   "Elemental Levels" in rainbow glitter, the monster's name in green,
+   "Level N <Type>" as a type-badge pill (the shared .type-badge styles
+   carry the tab background), and the "N <emoji> Energy" payoff in gold. */
+#energy-tutorial-line > div + div { margin-top: 14px; }
+.energy-tutorial-name { color: var(--accent); font-weight: 800; }
+.energy-tutorial-gold { color: var(--gold, #f4c95d); font-weight: 800; }
+#energy-tutorial-line .type-badge { font-size: 30px; margin-left: 2px; }
+/* "Elemental Levels": rainbow text that glitters — the hue band sweeps
+   across the letters (background-clip: text) while a brightness shimmer
+   pulses over it. */
+.energy-tutorial-rainbow {
+  display: inline-block;
+  font-weight: 800;
+  background: linear-gradient(90deg,
+    #ff5d5d, #ffb84d, #f8e64d, #5ad17a, #4dc9f0, #7a6cf0, #f06cd9, #ff5d5d);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rainbow-sweep 3s linear infinite, rainbow-glitter 1.1s ease-in-out infinite;
+}
+@keyframes rainbow-sweep {
+  from { background-position: 0% 50%; }
+  to   { background-position: 200% 50%; }
+}
+@keyframes rainbow-glitter {
+  0%, 100% { filter: brightness(1); }
+  50%      { filter: brightness(1.6) saturate(1.3); }
+}
+/* Respect reduced-motion settings: keep the rainbow, drop the animation. */
+@media (prefers-reduced-motion: reduce) {
+  .energy-tutorial-rainbow { animation: none; background-position: 0% 50%; }
+}
+
+/* ---------- HOW TO PLAY tutorial popup ---------- */
+#howto-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 55;
+}
+#howto-modal {
+  width: 100%;
+  max-width: 780px;
+  max-height: 85%;
+  overflow-y: auto;
+  border-radius: 18px;
+  padding: 22px 20px;
+  animation: modal-pop .3s ease;
+}
+/* Professor Herb's portrait above the title, inside the gold border */
+.howto-prof-fig {
+  width: 120px;
+  height: 132px;
+  margin: 0 auto 10px;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.4));
+}
+#howto-title {
+  text-align: center;
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 18px;
+}
+.howto-step {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.howto-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.howto-step-text { font-weight: 700; font-size: 36px; }
+.howto-step-sub { margin-top: 8px; }
+/* Tappable checkbox */
+.howto-check {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--panel);
+  color: var(--accent);
+  font-size: 52px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.howto-check[aria-checked="true"] {
+  border-color: var(--accent);
+  background: rgba(90, 209, 160, .15);
+}
+.howto-check:disabled {
+  opacity: .35;
+  cursor: default;
+}
+/* Gold flashing hint on the checkbox of the step to do next */
+@keyframes howto-check-gold {
+  0%, 100% {
+    border-color: #ffd54a;
+    background: rgba(255, 213, 74, .35);
+    box-shadow: 0 0 14px 3px rgba(255, 213, 74, .75);
+  }
+  50% {
+    border-color: #ffb300;
+    background: rgba(255, 179, 0, .12);
+    box-shadow: 0 0 4px 0 rgba(255, 179, 0, .3);
+  }
+}
+.howto-check.howto-check-hint {
+  animation: howto-check-gold 1.1s ease-in-out infinite;
+}
+/* Respect reduced-motion: steady gold instead of flashing */
+@media (prefers-reduced-motion: reduce) {
+  .howto-check.howto-check-hint {
+    animation: none;
+    border-color: #ffd54a;
+    background: rgba(255, 213, 74, .25);
+    box-shadow: 0 0 12px 2px rgba(255, 213, 74, .6);
+  }
+}
+/* Illustration under each step */
+.howto-graphic {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.howto-icon { font-size: 68px; }
+.howto-op { font-size: 44px; color: var(--muted); font-weight: 700; }
+
+/* ---------- Professor (starter choice) ---------- */
+/* Cartoon professor drawn as inline SVG above the chest. She is silent
+   decoration — no dialogue bubble. */
+.professor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  width: 100%;
+}
+.professor-fig {
+  width: 132px;
+  height: 146px;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.4));
+  animation: professor-idle 3s ease-in-out infinite;
+}
+@keyframes professor-idle {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+
+/* "REWARD" in the starter title: rainbow glitter (same effect as
+   .energy-tutorial-rainbow) applied just to the word. */
+.starter-reward-rainbow {
+  display: inline-block;
+  font-weight: 800;
+  background: linear-gradient(90deg,
+    #ff5d5d, #ffb84d, #f8e64d, #5ad17a, #4dc9f0, #7a6cf0, #f06cd9, #ff5d5d);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rainbow-sweep 3s linear infinite, rainbow-glitter 1.1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .starter-reward-rainbow { animation: none; background-position: 0% 50%; }
+}
+/* "CHOOSE YOUR STARTER!" title wave: setStarterTitle wraps every letter in
+   .starter-letter with an incremental animation-delay (set inline), so the
+   bob rolls across the phrase letter by letter. */
+.starter-letter {
+  display: inline-block;
+  animation: starter-title-bob 1.4s ease-in-out infinite;
+}
+/* Each word is a nowrap span around its letter spans, so the title wraps
+   between words on narrow screens instead of mid-letter. */
+.starter-word { white-space: nowrap; }
+/* "STARTER!" line of the eggs-stage title: larger than "CHOOSE YOUR". */
+.starter-title-rainbow { font-size: 1.35em; }
+/* STARTER's letters carry the rainbow themselves: a gradient clipped on the
+   wrapper can't show through the nested inline-block letter spans, so each
+   letter clips its own slice of the band (the staggered delays already offset
+   them, giving a rolling rainbow). The wrapper only sets bold + the sweep. */
+.starter-title-rainbow { font-weight: 800; }
+.starter-title-rainbow .starter-letter {
+  background: linear-gradient(90deg,
+    #ff5d5d, #ffb84d, #f8e64d, #5ad17a, #4dc9f0, #7a6cf0, #f06cd9, #ff5d5d);
+  background-size: 600% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation-name: starter-title-bob, rainbow-sweep;
+  animation-duration: 1.4s, 3s;
+  animation-timing-function: ease-in-out, linear;
+  animation-iteration-count: infinite, infinite;
+}
+@keyframes starter-title-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .starter-letter { animation: none; }
+  .starter-title-rainbow .starter-letter {
+    background-position: 0% 50%;
+    animation: none;
+  }
+}
+
+/* ---------- Starter chest (new game) ---------- */
+#screen-starter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 60vh;
+  /* Stacking context so the "behind" gacha overlay (z-index 1) sits under
+     the chest/eggs but above the page background during the opening. */
+  position: relative;
+  z-index: 2;
+}
+
+.chest-btn {
+  background: none;
+  border: none;
+  line-height: 1.2;
+  cursor: pointer;
+  margin-top: 24px;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,.45));
+  animation: chest-bounce 1.6s ease-in-out infinite;
+}
+@keyframes chest-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-8px) scale(1.04); }
+}
+/* Locked-chest tap feedback: a quick shake while counting taps. */
+.chest-btn.shake {
+  animation: chest-shake .28s ease;
+}
+/* Gacha charge-up: the chest rattles harder and harder before bursting. */
+.chest-btn.charging {
+  animation: chest-charge .95s cubic-bezier(.36, .07, .19, .97) both;
+}
+@keyframes chest-charge {
+  0%   { transform: translateX(0) rotate(0deg) scale(1); }
+  15%  { transform: translateX(-3px) rotate(-1.5deg) scale(1.01); }
+  30%  { transform: translateX(4px) rotate(2deg) scale(1.02); }
+  45%  { transform: translateX(-6px) rotate(-3deg) scale(1.03); }
+  60%  { transform: translateX(7px) rotate(3deg) scale(1.05); }
+  75%  { transform: translateX(-9px) rotate(-4deg) scale(1.07); }
+  90%  { transform: translateX(8px) rotate(4deg) scale(1.09); }
+  100% { transform: translateX(0) rotate(0deg) scale(1.12); }
+}
+/* The burst moment: chest pops up, glows, then vanishes ABRUPTLY (no fade)
+   the instant JS removes the class — the overlay + rays hide at the same time. */
+.chest-btn.opened {
+  animation: chest-open-pop .5s ease-out both;
+  filter: drop-shadow(0 0 26px rgba(255, 215, 94, .95)) drop-shadow(0 6px 14px rgba(0,0,0,.45));
+}
+@keyframes chest-open-pop {
+  0%   { transform: translateY(0) scale(1.12); opacity: 1; }
+  40%  { transform: translateY(-14px) scale(1.3); opacity: 1; }
+  100% { transform: translateY(-4px) scale(1.2); opacity: 1; }
+}
+@keyframes chest-shake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20%      { transform: translateX(-6px) rotate(-3deg); }
+  40%      { transform: translateX(6px) rotate(3deg); }
+  60%      { transform: translateX(-4px) rotate(-2deg); }
+  80%      { transform: translateX(4px) rotate(1deg); }
+}
+
+.starter-egg-row {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 26px;
+  flex-wrap: wrap;
+}
+.starter-egg {
+  width: 108px;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  padding: 12px 8px;
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+/* Hover = "this is the one you're about to pick" (Tommy): the egg's border
+   brightens to gold and glows, echoing the selected-egg highlight. Only for
+   still-pickable eggs — .done ones are no longer tappable. */
+.starter-egg:not(.done):hover {
+  border-style: solid;
+  border-color: var(--gold, #f4c95d);
+  box-shadow: 0 0 14px 2px rgba(244, 201, 93, .55);
+  background: var(--panel-2);
+}
+/* Same glow for touch/keyboard focus, which have no hover on mobile */
+.starter-egg:not(.done):focus-visible,
+.starter-egg:not(.done):active {
+  border-style: solid;
+  border-color: var(--gold, #f4c95d);
+  box-shadow: 0 0 14px 2px rgba(244, 201, 93, .55);
+}
+.starter-egg .egg-emoji { font-size: 92px; line-height: 1.1; }
+.starter-egg .egg-label { font-size: 28px; color: var(--muted); }
+.starter-egg:not(.done) .egg-emoji { animation: egg-wobble 2.2s ease-in-out infinite; }
+@keyframes egg-wobble {
+  0%, 100% { transform: rotate(0deg); }
+  20%      { transform: rotate(-8deg); }
+  40%      { transform: rotate(8deg); }
+  60%      { transform: rotate(-4deg); }
+  80%      { transform: rotate(4deg); }
+}
+.starter-egg.done {
+  border-style: solid;
+  border-color: var(--accent-dark);
+  cursor: default;
+  opacity: .55;
+  filter: grayscale(.6);
+}
+/* The egg whose stats are shown in the bottom panel */
+.starter-egg.selected {
+  border-style: solid;
+  border-color: var(--gold, #f4c95d);
+  box-shadow: 0 0 0 3px rgba(244, 201, 93, .35);
+}
+/* Hovering a different egg previews the pick; keep the selected egg's own
+   glow stable instead of stacking a second halo on top. */
+.starter-egg.selected:hover {
+  box-shadow: 0 0 0 3px rgba(244, 201, 93, .35), 0 0 14px 2px rgba(244, 201, 93, .55);
+}
+
+/* ---------- Bottom stats panel (starter choice) ----------
+   Replaces the old stats popup: tapping an egg shows its stats here and
+   tapping between eggs switches instantly — no modal, no back-out. */
+/* Wide enough for the shared monsterDetailHtml two-column card */
+#starter-panels {
+  width: 100%;
+  max-width: 640px;
+  margin-top: 26px;
+  background: var(--panel);
+  /* Gold border (Tommy): the starter stats box is outlined in --gold so it
+     reads as the "chosen one" moment — matches the selected egg highlight. */
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 14px 16px;
+  text-align: left;
+  animation: modal-pop .25s ease;
+}
+/* Reserve space for the stats panel on the starter screen even while it is
+   hidden. The egg row sits at the bottom of the egg stage, so without this
+   the eggs would jump UP the moment the panel appears on the first reveal.
+   The invisible panel keeps their position stable before, during and after
+   the panel is open. (The chest stage still centers as before because the
+   chest is the only element there.) */
+#screen-starter #starter-panels.hidden {
+  display: block !important;
+  visibility: hidden;
+}
+#starter-panels .stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 0;
+}
+#starter-panels .stat {
+  background: var(--panel-2);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+#starter-panels .stat .v { font-weight: 700; font-size: 36px; }
+#starter-panels .stat .k { font-size: 24px; color: #fff; text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) {
+  #starter-panels { animation: none; }
+  /* The gold hover border still shows, it just snaps on instead of fading. */
+  .starter-egg { transition: none; }
+}
+
+.reveal-head { display: flex; align-items: center; gap: 12px; }
+
+/* Reveal head styling reused inside #modal (foe modal etc.). */
+#modal .reveal-head { justify-content: center; }
+#modal .reveal-head .sub { font-size: 26px; color: var(--muted); margin-top: 3px; }
+
+/* ---------- Gacha egg-opening effect ---------- */
+#gacha-overlay {
+  /* Center of the effect; JS sets this to the opened egg's position. */
+  --gx: 50%;
+  --gy: 45%;
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, rgba(10, 8, 30, .25), rgba(5, 4, 18, .82) 75%);
+}
+
+/* Behind variant: the effect glows from UNDER the chest instead of covering
+   it — used for the starter chest opening so the chest pops on top of the
+   light. Sits below the starter content but above the game background. */
+#gacha-overlay.behind {
+  z-index: 1;
+  background: none;
+}
+
+/* Spinning rainbow light rays behind the reveal */
+#gacha-rays {
+  position: absolute;
+  left: var(--gx);
+  top: var(--gy);
+  width: 160vmax;
+  height: 160vmax;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(
+    rgba(244, 201, 93, .30) 0deg 12deg,  transparent 12deg 30deg,
+    rgba(90, 209, 160, .26) 30deg 42deg, transparent 42deg 60deg,
+    rgba(180, 138, 240, .30) 60deg 72deg, transparent 72deg 90deg,
+    rgba(90, 168, 224, .26) 90deg 102deg, transparent 102deg 120deg,
+    rgba(244, 201, 93, .30) 120deg 132deg, transparent 132deg 150deg,
+    rgba(90, 209, 160, .26) 150deg 162deg, transparent 162deg 180deg,
+    rgba(180, 138, 240, .30) 180deg 192deg, transparent 192deg 210deg,
+    rgba(90, 168, 224, .26) 210deg 222deg, transparent 222deg 240deg,
+    rgba(244, 201, 93, .30) 240deg 252deg, transparent 252deg 270deg,
+    rgba(90, 209, 160, .26) 270deg 282deg, transparent 282deg 300deg,
+    rgba(180, 138, 240, .30) 300deg 312deg, transparent 312deg 330deg,
+    rgba(90, 168, 224, .26) 330deg 342deg, transparent 342deg 360deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, #000 32%, transparent 62%);
+  mask-image: radial-gradient(circle, #000 0%, #000 32%, transparent 62%);
+  animation: gacha-spin 2.4s linear infinite;
+}
+@keyframes gacha-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* White flash burst when the egg cracks */
+#gacha-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--gx) var(--gy), #fff, rgba(255,255,255,.6) 40%, transparent 70%);
+  opacity: 0;
+  animation: gacha-flash 1s ease-out .55s both;
+}
+@keyframes gacha-flash {
+  0%   { opacity: 0; }
+  18%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Fast variant (starter eggs): shorter flash delay/duration and quicker
+   particles so the monster appears right after the tap. */
+#gacha-overlay.fast #gacha-flash {
+  animation-duration: .45s;
+  animation-delay: 0s;
+}
+#gacha-overlay.fast .gacha-particle { animation-duration: .55s; }
+
+/* Confetti / sparkle particles */
+#gacha-particles { position: absolute; inset: 0; }
+.gacha-particle {
+  position: absolute;
+  left: var(--gx);
+  top: var(--gy);
+  font-size: 36px;
+  animation: gacha-burst 1.15s cubic-bezier(.15, .6, .4, 1) both;
+}
+@keyframes gacha-burst {
+  0%   { transform: translate(-50%, -50%) scale(.3) rotate(0deg); opacity: 0; }
+  12%  { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot)); opacity: 0; }
+}
+
+/* Rays off (egg reveal): the spinning light rays are hidden when JS sets
+   opts.noRays, e.g. when tapping the starter eggs. */
+#gacha-overlay.no-rays #gacha-rays { display: none; }
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  #gacha-rays { animation: none; }
+  #gacha-flash { animation-duration: .4s; }
+  .gacha-particle { animation-duration: .4s; }
+  #modal { animation: none; }
+  .chest-btn.charging,
+  .chest-btn.opened { animation-duration: .4s; }
+}
+.starter-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* GAME OVER popup: big, somber, single-message — death is forever */
+.gameover {
+  text-align: center;
+  padding: 8px 0 4px;
+}
+.gameover-emoji {
+  font-size: 96px;
+  line-height: 1.1;
+}
+.gameover-title {
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+.gameover-sub {
+  font-size: 26px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* ✕ back-out button on stat popups (starter choice, etc.) */
+.modal {
+  position: relative;
+}
+.modal-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+}
+.modal-close:active { transform: scale(.94); }
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .chest-btn,
+  .starter-egg:not(.done) .egg-emoji,
+  .egg-slot.ready .egg-emoji { animation: none; }
+}
+
+/* Egg cracking while the gacha effect builds */
+.starter-egg.opening {
+  border-color: var(--gold);
+  animation: egg-shake .18s linear infinite;
+}
+.starter-egg.opening .egg-emoji { animation: none; }
+@keyframes egg-shake {
+  0%   { transform: translateX(0) rotate(-4deg); }
+  50%  { transform: translateX(3px) rotate(4deg); }
+  100% { transform: translateX(0) rotate(-4deg); }
+}
+
+/* ---------- Main menu ---------- */
+/* Stretch the scene across the whole 9:16 frame:
+   take the screen out of the padded scroll flow so it covers
+   #screen-root, the top bar and the tab bar completely. */
+#screen-root:has(#screen-menu:not(.hidden)) {
+  padding: 0;
+  overflow: hidden;
+}
+#screen-menu {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* --- Pastoral background scene (sky, moon, clouds, hills, ranch) ---
+   TEMPORARY (Tommy): scene is lame — replaced by a solid night-sky colour
+   (#0b1026, the deep night sky tone). Decorations are hidden here so the
+   markup/rules below can be restored later. */
+.menu-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0b1026;   /* solid deep night sky */
+}
+/* Hide all scene decorations for the solid-colour placeholder */
+.menu-scene > *,
+.menu-scene::after {
+  display: none;
+}
+/* (Original night-scene rules kept below for a future restore.)
+.menu-scene {
+  background: linear-gradient(180deg,
+    #0b1026 0%,
+    #16204a 38%,
+    #3a4a7a 62%,
+    #3a4a7a 66%);
+}
+.menu-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 42%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .38) 100%);
+}
+*/
+
+/* Moon with a cool soft glow (night variant) */
+.menu-scene .sun {
+  position: absolute;
+  top: 4%;
+  right: 10%;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #fdfdf5 20%, #dfe6f0 60%, #b9c4d8 100%);
+  box-shadow: 0 0 36px 14px rgba(205, 220, 255, .35);
+  animation: sun-pulse 5s ease-in-out infinite;
+}
+@keyframes sun-pulse {
+  0%, 100% { box-shadow: 0 0 36px 14px rgba(205, 220, 255, .35); }
+  50%      { box-shadow: 0 0 46px 20px rgba(205, 220, 255, .45); }
+}
+
+/* Drifting clouds (pure CSS, no images) */
+.menu-scene .cloud {
+  position: absolute;
+  background: #aebad6;
+  border-radius: 999px;
+  opacity: .35;
+  animation: cloud-drift linear infinite;
+}
+.menu-scene .cloud::before,
+.menu-scene .cloud::after {
+  content: "";
+  position: absolute;
+  background: #aebad6;
+  border-radius: 50%;
+}
+.menu-scene .c1 {
+  top: 7%;  left: -30%;
+  width: 90px; height: 26px;
+  animation-duration: 46s;
+}
+.menu-scene .c1::before { width: 40px; height: 40px; top: -20px; left: 14px; }
+.menu-scene .c1::after  { width: 28px; height: 28px; top: -13px; left: 48px; }
+.menu-scene .c2 {
+  top: 16%; left: -30%;
+  width: 70px; height: 20px;
+  opacity: .28;
+  animation-duration: 62s;
+  animation-delay: -28s;
+}
+.menu-scene .c2::before { width: 32px; height: 32px; top: -16px; left: 12px; }
+.menu-scene .c2::after  { width: 22px; height: 22px; top: -10px; left: 38px; }
+.menu-scene .c3 {
+  top: 2%;  left: -30%;
+  width: 110px; height: 30px;
+  opacity: .3;
+  animation-duration: 80s;
+  animation-delay: -55s;
+}
+.menu-scene .c3::before { width: 48px; height: 48px; top: -24px; left: 18px; }
+.menu-scene .c3::after  { width: 32px; height: 32px; top: -15px; left: 60px; }
+@keyframes cloud-drift {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(100% * 1.3 + 40vw)); }
+}
+
+/* Distant expedition peaks (SVG silhouette on the horizon) — the dangerous
+   wilds beyond the ranch. Two layered mountain ranges with a cool haze. */
+.menu-scene .peaks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 34%;
+  height: 36%;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 300 L100 60 L220 180 L360 140 L480 200 L620 150 L760 190 L900 120 L1050 50 L1160 160 L1200 130 L1200 300 Z' fill='%2346537a' opacity='0.7'/%3E%3Cpath d='M100 60 L140 106 L122 98 L104 112 L84 96 L64 106 Z' fill='%23aebad6' opacity='0.7'/%3E%3Cpath d='M1050 50 L1090 96 L1070 88 L1050 102 L1030 86 L1012 96 Z' fill='%23aebad6' opacity='0.7'/%3E%3Cpath d='M0 300 L160 190 L320 250 L520 170 L700 250 L880 180 L1060 250 L1200 200 L1200 300 Z' fill='%23394566' opacity='0.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+/* Rolling hills — big rounded shapes peeking over the horizon */
+.menu-scene .hill {
+  position: absolute;
+  border-radius: 50%;
+}
+.menu-scene .hill-back {
+  left: -25%;
+  bottom: 26%;
+  width: 90%;
+  height: 34%;
+  background: linear-gradient(180deg, #3f5d43, #334c38);
+  opacity: .9;
+}
+.menu-scene .hill-front {
+  right: -30%;
+  bottom: 22%;
+  width: 110%;
+  height: 38%;
+  background: linear-gradient(180deg, #38543d, #2c4432);
+}
+
+/* Meadow foreground */
+.menu-scene .meadow {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: 0;
+  height: 34%;
+  background: linear-gradient(180deg, #35503a 0%, #27402d 55%, #1d3323 100%);
+  border-radius: 100% 100% 0 0 / 30% 30% 0 0;
+}
+
+/* Ranch decorations — dimmed slightly so the night scene holds together */
+.menu-scene .decor {
+  position: absolute;
+  z-index: 2;
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.18)) brightness(.82);
+  user-select: none;
+}
+.menu-scene .barn   { left: 50%; bottom: 19%; font-size: 132px; transform: translateX(-50%); }
+.menu-scene .tree-a { left: 7%;  bottom: 22%; font-size: 96px; }
+.menu-scene .tree-b { right: 9%; bottom: 23%; font-size: 84px; }
+.menu-scene .egg-a  { left: 24%; bottom: 3%;  font-size: 42px; animation: chick-bob 3.1s ease-in-out infinite; }
+.menu-scene .egg-b  { left: 54%; bottom: 4%;  font-size: 36px; animation: chick-bob 2.7s ease-in-out infinite; animation-delay: -.9s; }
+.menu-scene .flower { left: 42%; bottom: 2%;  font-size: 40px; }
+.menu-scene .f2     { left: auto; right: 34%; bottom: 3%; }
+@keyframes chick-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+
+/* Warm lantern glow flickering by the ranch house */
+.menu-scene .lamp {
+  left: calc(50% + 20px);
+  bottom: calc(19% + 52px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  filter: none;
+  background: radial-gradient(circle, #fff3c4 0%, #ffd75e 55%, rgba(255, 190, 60, 0) 75%);
+  box-shadow: 0 0 22px 10px rgba(255, 210, 90, .45);
+  animation: lamp-flicker 3.6s ease-in-out infinite;
+}
+@keyframes lamp-flicker {
+  0%, 100% { opacity: .75; box-shadow: 0 0 22px 10px rgba(255, 210, 90, .45); }
+  18%      { opacity: 1;   box-shadow: 0 0 30px 14px rgba(255, 210, 90, .6); }
+  26%      { opacity: .8; }
+  47%      { opacity: .65; box-shadow: 0 0 18px 8px rgba(255, 210, 90, .38); }
+  58%      { opacity: .95; box-shadow: 0 0 28px 13px rgba(255, 210, 90, .55); }
+  71%      { opacity: .7; }
+}
+
+/* Picket fence along the meadow — moonlit, dimmed for the night tone */
+.menu-scene .fence {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12%;
+  height: 26px;
+  z-index: 1;
+  background:
+    repeating-linear-gradient(90deg,
+      #8d94a8 0 8px, transparent 8px 34px);          /* posts */
+  border-top: 5px solid #8d94a8;
+  border-bottom: 5px solid #8d94a8;
+  background-clip: content-box;
+  opacity: .7;
+}
+
+/* --- Menu content on top of the scene --- */
+.menu-content {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  overflow-y: auto;
+  padding: 18px 14px 24px;
+}
+#screen-menu .menu-title {
+  text-align: center;
+  font-size: 60px;
+  font-weight: 800;
+  margin: 10px 0 16px;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(30, 80, 40, .45), 0 4px 14px rgba(0, 0, 0, .3);
+}
+
+/* Stacked main-menu title (Tommy): MONSTERS / & / MUTATIONS, each on its
+   own centered line. MUTATIONS wears the project's rainbow glitter effect
+   (same recipe as .energy-tutorial-rainbow). */
+.menu-title-stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+  font-family: 'Luckiest Guy', system-ui, sans-serif;  /* title lockup only (Tommy) */
+  font-weight: 400;                /* Luckiest Guy ships in a single weight */
+  /* Effective headline size is set by #menu-main .menu-title further down
+     (ID specificity wins over this class rule) — do NOT size it here. */
+  font-size: 100px;
+  letter-spacing: .02em;           /* reduced from .05em so MUTATIONS stays compact */
+  margin-right: -.02em;            /* compensate trailing letter-space so lines stay centered */
+  white-space: nowrap;
+}
+/* Black outline on every line of the lockup (Tommy), matching MUTATIONS.
+   4px (up from 2px): Luckiest Guy's thin glyph edges show rainbow bleed
+   at 2px on the gradient line. */
+.menu-title-stacked .mt-line {
+  -webkit-text-stroke: 4px #000;
+}
+.menu-title-stacked .mt-line { display: block; }
+.menu-title-stacked .mt-amp {
+  font-size: 56px;                 /* scaled up with the 140px headline lines */
+  margin: 2px 0;
+  color: #fff;                      /* white fill + outline (Tommy) */
+  font-family: 'Luckiest Guy', system-ui, sans-serif;  /* same face as the lockup (Tommy) */
+  font-weight: 400;
+  -webkit-text-stroke: 3px #000;    /* 3px — lighter than the 48px lines' 4px so the small letters don't clog (Tommy) */
+}
+/* Wrapper carries the drop shadow (mirroring the menu-title text-shadow);
+   it must live here because the rainbow line's glitter animation replaces
+   its own `filter` while running. The first shadow is a HARD black offset
+   copy (Tommy's "drop shadow for MUTATIONS") since text-shadow is
+   unreliable on background-clip:text. */
+.menu-title-stacked .mt-rainbow-wrap {
+  display: block;
+  filter: drop-shadow(6px 7px 4px rgba(0, 0, 0, .85)) drop-shadow(0 2px 0 rgba(30, 80, 40, .45)) drop-shadow(0 4px 14px rgba(0, 0, 0, .3));
+}
+/* Rainbow MUTATIONS (Tommy): plain gradient-clipped text — no outline and
+   no black backdrop word anymore. Depth comes from a solid black drop
+   shadow on the text itself. NOTE: background-clip:text paints over
+   text-shadow in some engines, so the shadow rides on the WRAPPER's
+   filter instead (which it already has for the general drop shadow) —
+   a hard 0-blur offset copy reads as a shadow under the letters. */
+.menu-title-stacked .mt-rainbow {
+  display: inline-block;
+  /* The gradient is defined per-letter (.mt-ch) so each bouncing letter
+     carries its own slice of the sweep. */
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+/* Per-letter wave bounce (Tommy): each letter hops on a staggered delay.
+   The rainbow is ONE continuous gradient across the whole word (Tommy):
+   every letter's background is sized to the FULL WORD width and offset
+   backwards by its own position, so the gradient flows seamlessly from
+   M through S — no per-letter color restarts. --mt-x is each letter's
+   offset from the word's left edge (JS sets it on resize; the CSS default
+   is a close estimate for the 100px headline). The sweep animation runs
+   on every letter with the SAME phase, so the whole gradient glides in
+   unison. */
+.menu-title-stacked .mt-rainbow .mt-ch {
+  display: inline-block;
+  background: linear-gradient(90deg,
+    #ff5d5d, #ffb84d, #f8e64d, #5ad17a, #4dc9f0, #7a6cf0, #f06cd9, #ff5d5d);
+  background-size: var(--mt-word-w, 100vw) 100%;  /* JS measures the word's
+                                          pixel width; vw is the fallback */
+  background-position: calc(-1 * var(--mt-x, 0px)) 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rainbow-sweep 3s linear infinite, rainbow-glitter 1.1s ease-in-out infinite, mt-bounce 1.6s ease-in-out infinite;
+}
+/* Stagger: 9 letters, each 0.12s behind the previous — a left-to-right
+   wave. ONLY the bounce is delayed; sweep + glitter stay in phase across
+   all letters (per-animation delays: sweep, glitter, bounce). */
+.menu-title-stacked .mt-rainbow .mt-ch:nth-child(1) { animation-delay: 0s, 0s, 0s; }
+.menu-title-stacked .mt-rainbow .mt-ch:nth-child(2) { animation-delay: 0s, 0s, .12s; }
+.menu-title-stacked .mt-rainbow .mt-ch:nth-child(3) { animation-delay: 0s, 0s, .24s; }
+.menu-title-stacked .mt-rainbow .mt-ch:nth-child(4) { animation-delay: 0s, 0s, .36s; }
+.menu-title-stacked .mt-rainbow .mt-ch:nth-child(5) { animation-delay: 0s, 0s, .48s; }
+.menu-title-stacked .mt-rainbow .mt-ch:nth-child(6) { animation-delay: 0s, 0s, .60s; }
+.menu-title-stacked .mt-rainbow .mt-ch:nth-child(7) { animation-delay: 0s, 0s, .72s; }
+.menu-title-stacked .mt-rainbow .mt-ch:nth-child(8) { animation-delay: 0s, 0s, .84s; }
+.menu-title-stacked .mt-rainbow .mt-ch:nth-child(9) { animation-delay: 0s, 0s, .96s; }
+@keyframes mt-bounce {
+  0%, 40%, 100% { transform: translateY(0); }
+  20% { transform: translateY(-14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-title-stacked .mt-rainbow .mt-ch { animation: rainbow-sweep 3s linear infinite; }
+}
+
+/* Title screen (Tommy): title lockup pinned near the TOP, the button block
+   centered in the middle of the screen. */
+#menu-main {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;       /* buttons stay vertically centered */
+  padding: 0;
+}
+#menu-main .menu-title {
+  position: absolute;            /* title out of flow, block CENTERED about 1/3
+                                    from the top (Tommy). Anchor raised 22% → 13%:
+                                    the giant 100px lockup is ~25% of frame height,
+                                    so it needs headroom above the buttons. */
+  top: 13%;
+  left: 0;
+  right: 0;
+  margin: 0;
+}
+
+/* Convention for all main-menu screens: every view EXCEPT long scrollable
+   lists (compendium) is centered near the middle of the screen via this
+   shared rule — add new short menu views to the selector below instead of
+   re-creating the layout. Compendium lists can get long, so they keep
+   transform: none and natural top-down flow. */
+#menu-slots,
+#menu-settings,
+#menu-dev {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transform: translateY(-6vh);
+}
+#menu-compendium { transform: none; }
+#menu-main .menu-title {
+  /* 100px puts MONSTERS at ~70% of the 9:16 frame width (Tommy's spec).
+     NOTE: this ID-scoped rule OVERRIDES .menu-title-stacked's font-size
+     (higher specificity) — the headline size must be set HERE. */
+  font-size: 100px;
+  margin: 0 0 22px;
+}
+#menu-main .menu-actions {
+  width: 100%;
+  max-width: 420px;
+}
+#menu-main .menu-actions .btn {
+  width: 100%;
+  margin-top: 0;
+  font-size: 38px;
+  padding: 14px;
+  border: 3px solid var(--gold);
+  background: var(--accent-dark);
+  color: #06251a;
+  text-shadow: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+  white-space: nowrap;
+}
+/* Secondary menu options below New Game (Compendium) */
+#menu-main .menu-actions .btn:not(.primary) {
+  margin-top: 12px;
+  background: rgba(20, 30, 48, .72);
+  border-color: var(--gold);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Settings view: rows for volume slider + mute switch */
+#menu-settings { transform: none; }
+#menu-settings .settings-row {
+  width: 100%;
+  max-width: 320px;
+  margin: 14px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#menu-settings .settings-label {
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
+}
+#menu-settings .settings-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  justify-content: flex-end;
+}
+#volume-slider { flex: 0 1 140px; accent-color: var(--accent, #5ad1a0); }
+/* Mute switch: a pill toggle */
+.switch {
+  position: relative;
+  width: 52px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, .45);
+  background: rgba(20, 30, 48, .72);
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+  flex: 0 0 auto;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .15s;
+}
+.switch[aria-checked="true"] {
+  background: var(--danger, #e07a5a);
+  border-color: var(--danger, #e07a5a);
+}
+.switch[aria-checked="true"]::after { transform: translateX(23px); }
+
+/* Red X close button: shared by both compendium views. In the menu compendium
+   it is absolutely pinned to the corner; in the popup it is a flex child of
+   the header row (position: static) so it never depends on the pop-in
+   animation's transform for its positioning context. */
+.close-x {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid var(--danger, #e05a5a);
+  background: rgba(20, 30, 48, .72);
+  color: var(--danger, #e05a5a);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.close-x:active { transform: scale(.94); }
+/* Menu compendium: pinned to the top-right corner of the view */
+#menu-compendium .close-x { position: absolute; top: 14px; right: 14px; }
+/* Hit-roll popup (Tommy): the red ✕ backs the player out of the whole
+   attack (energy refunded — the cost is only paid on the roll commit).
+   Pinned to the top-right corner of the modal, same convention as the
+   compendium close. */
+#hitroll-modal .close-x { position: absolute; top: 12px; right: 12px; }
+
+/* Compendium view: scrollable library over the pastoral scene */
+#menu-compendium {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+/* Pinned top bar (Tommy): the title + Red X stay at the top of the
+   scrollable compendium while the species list scrolls underneath.
+   .menu-content is the scroll container, so sticky is enough — the
+   negative margins cancel its padding so the bar spans edge to edge. */
+#menu-compendium .compendium-topbar {
+  position: sticky;
+  top: -18px;  /* cancel the .menu-content top padding so the bar meets
+                  the very top of the screen when pinned */
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: -18px -14px 0;
+  padding: 32px 76px 6px;  /* extra top padding = solid area above the title;
+                              right padding keeps the title clear of the X */
+  background: #0b1026;     /* solid, matches the menu night-sky scene */
+}
+#menu-compendium .compendium-topbar .menu-title {
+  margin: 0;
+  font-size: 48px;  /* the shared 60px title is too tall for the bar */
+}
+#menu-compendium h3 {
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
+  margin: 14px 0 8px;
+}
+#menu-compendium .card { cursor: pointer; }
+#menu-compendium .card:active { transform: scale(.985); }
+#screen-menu h2 {
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
+}
+#screen-menu .muted { color: #f0f6ff; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+
+/* Frosted save-slot cards so the scene shows through */
+#screen-menu .card {
+  background: rgba(20, 30, 48, .72);
+  border-color: rgba(255, 255, 255, .25);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+#screen-menu .card .emoji {
+  background: rgba(255, 255, 255, .12);
+}
+
+.slot-card { align-items: stretch; border: 3px solid var(--gold); }
+#screen-menu .slot-card { border-color: var(--gold); }
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .menu-scene .cloud,
+  .menu-scene .sun,
+  .menu-scene .egg-a,
+  .menu-scene .egg-b,
+  .menu-scene .lamp { animation: none; }
+}
+
+/* ---------- Initiative popup (Tommy) ---------- */
+/* Gold-bordered popup (.modal convention) that opens at the START of every
+   encounter, BEFORE the Turn 1 banner. Shows both monsters' Speed stats;
+   the green "Roll for initiative" button rolls 2d6 per monster — the dice
+   are displayed visually — and the higher (roll + Speed) total goes first;
+   on a tie the player goes first. */
+#initiative-overlay {
+  position: absolute;
+  inset: 0;
+  /* Solid black backdrop (Tommy): the initiative popup dims the screen to
+     FULL black rather than the other popups' semi-transparent overlay. */
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 55;
+}
+#initiative-modal {
+  width: 100%;
+  /* Wider popup: the dice equation "⚂ + ⚄ = 6" sits next to the monster
+     name, so long names (e.g. "Training Dummy") need room. */
+  max-width: 760px;
+  border-radius: 18px;
+  padding: 22px 20px;
+  animation: modal-pop .3s ease;
+}
+#initiative-title {
+  text-align: center;
+  font-size: 44px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+.initiative-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--panel-2);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+/* Side-by-side roll layout (Tommy): the initiative and hit-roll popups show
+   the two monsters SIDE BY SIDE — player LEFT, enemy RIGHT — like the combat
+   arena, with the VS divider between them. Each side is one column: the
+   monster (emoji + name) on top, its stat, dice and total beneath. */
+.initiative-versus {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.initiative-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  background: var(--panel-2);
+  border-radius: 12px;
+  padding: 12px 10px;
+}
+.initiative-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* flex: 1 1 0 so the name column always gives up space to the dice
+     area first (flex-basis: 0 is smaller than the dice column's width),
+     which keeps long names from overlapping the dice result. */
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* In the side-by-side popups the monster header sits centred on its own
+   line (emoji above the name column), not beside the dice. */
+.initiative-side .initiative-who {
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+.initiative-emoji { font-size: 44px; }
+.initiative-name {
+  font-weight: 700;
+  font-size: 32px;
+  /* Let the name wrap onto a second line instead of running under the
+     dice; ellipsis only clips as a last resort. */
+  overflow-wrap: break-word;
+}
+/* The current HP beneath the monster's name in the attack popups
+   (Tommy): the "HP x / y" text OVERLAYS a thin HP bar (arena .hpbar
+   look) — the fill shows behind the text, which is centred on the bar
+   in a readable light colour with a soft shadow. */
+.initiative-hp {
+  font-size: 24px;
+}
+.hpbar.overlay {
+  position: relative;
+  height: 36px;
+  display: flex;
+  align-items: center;
+}
+.hpbar.overlay .hpfill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 999px;
+}
+.hpbar.overlay .initiative-hp {
+  position: relative;
+  width: 100%;
+  text-align: center;
+  color: var(--text, #f2f2f2);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+}
+/* Owner colors in the initiative popup (Tommy): the player's monster name
+   is green, the enemy's monster name is red. */
+#initiative-player-name { color: var(--accent); }
+#initiative-enemy-name { color: var(--danger, #e06a6a); }
+/* Owner colors in the hit-roll popup (Tommy): the player's monster name is
+   always green, the enemy's monster name is always red. */
+#hitroll-left-name.player,
+#hitroll-right-name.player { color: var(--accent); }
+#hitroll-left-name.enemy,
+#hitroll-right-name.enemy { color: var(--danger, #e06a6a); }
+/* Owner border on the side panels (Tommy): in the attack/defense roll
+   popup the player's monster column ALWAYS wears a GREEN border and the
+   enemy's ALWAYS a RED one — whichever side attacks or defends. The
+   classes are set per popup in openHitRollPopup (game.js). The initiative
+   popup uses the same green/red border — its sides are fixed (player
+   #initiative-player-side, enemy #initiative-enemy-side), so plain ids. */
+#hitroll-left-side.player,
+#hitroll-right-side.player,
+#initiative-player-side {
+  border: 2px solid var(--accent);
+}
+#hitroll-left-side.enemy,
+#hitroll-right-side.enemy,
+#initiative-enemy-side {
+  border: 2px solid var(--danger, #e06a6a);
+}
+/* The roll-stats column (Tommy): the monster's stat sits ON TOP, the dice
+   roll BELOW it, then the Total line — all relevant numbers line up in one
+   centred column under the monster's name. */
+.initiative-roll-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+.initiative-speed {
+  font-size: 26px;
+  color: var(--muted);
+}
+/* The Speed number is a key stat in the initiative popup, so the value
+   itself is gold (and slightly bolder) while the "Speed" label is white —
+   the same label colour as the hit-roll popups' stat labels (Tommy).
+   The looting window's "Looting" label (#loot-player-stat reuses the
+   .initiative-speed row) is white too (Tommy). */
+#initiative-player-speed,
+#initiative-enemy-speed,
+#loot-player-stat { color: #fff; }
+.initiative-speed .initiative-speed-num {
+  color: var(--gold, #f4c95d);
+  font-weight: 700;
+}
+/* Hit-roll popups (Tommy): the stat labels ("Physical Attack", "Physical
+   Defense", "Special Attack", "Special Defense") are white; the value
+   number stays gold like the initiative popup. */
+#hitroll-left-stat,
+#hitroll-right-stat { color: #fff; }
+/* The Daze modifier line (Tommy): "Daze −N" directly UNDER the ATTACKER's
+   stat in the hit-roll popup — only the attacking side ever shows it
+   (game.js paints/hides it per popup). SAME TYPE as the stat line and the
+   dice equation (Tommy): 26px like .initiative-speed / .initiative-total-row,
+   so the whole roll column reads in one voice — only the colour is the
+   Psychic pink of the Daze badge and rider. */
+.hitroll-daze-line {
+  font-size: 26px;
+  color: var(--psychic);
+  white-space: nowrap;
+}
+/* The "−N" stacks count in the Daze line (Tommy): BOLD — the same
+   emphasis the deciding numbers carry (.initiative-total-num). */
+.hitroll-daze-line .hitroll-daze-num {
+  font-weight: 700;
+}
+/* The dice area: two dice + the equation "2 + 5 = 7". */
+.initiative-dice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.initiative-dice .dice {
+  font-size: 44px;
+  line-height: 1;
+}
+/* While "rolling": the dice shake. */
+.initiative-dice .dice.rolling {
+  animation: dice-shake .25s linear infinite;
+}
+.initiative-dice .dice.rolling:last-of-type {
+  animation-delay: .12s;
+}
+/* The gold "+" hint in front of the two face-down dice in the attack
+   popup (Tommy) — the row reads "+ 🎲 🎲": it hints that the roll will be
+   ADDED to the stat shown on the
+   side. The hint only exists while the dice sit face-down — game.js
+   replaces the dice markup as soon as the roll starts. */
+.initiative-dice .dice-plus-hint {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gold, #f4c95d);
+}
+/* Slight "idle" shake on the face-down dice in the attack and initiative
+   popups (Tommy): a gentle hint that the dice WILL be rolled once the
+   attack (or the initiative roll) is committed —
+   the same dice-shake keyframe, slowed down and scaled down, so the real
+   .rolling shake still reads as full strength. */
+.initiative-dice .dice.idle {
+  animation: dice-idle-shake 1s ease-in-out infinite;
+}
+.initiative-dice .dice.idle:nth-of-type(2) { animation-delay: .18s; }
+@keyframes dice-idle-shake {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(-1px, -1px) rotate(-3deg); }
+  50%  { transform: translate(1px, 1px) rotate(2deg); }
+  75%  { transform: translate(-1px, 1px) rotate(-2deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes dice-shake {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(-2px, -3px) rotate(-12deg); }
+  50%  { transform: translate(2px, 2px) rotate(10deg); }
+  75%  { transform: translate(-2px, 2px) rotate(-8deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+/* Once the dice land: a small pop as they settle. */
+.initiative-dice .dice.rolled {
+  animation: dice-land .3s ease both;
+}
+@keyframes dice-land {
+  from { transform: scale(1.5) rotate(20deg); opacity: .3; }
+  to   { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.initiative-total {
+  font-size: 26px;
+  color: #fff; /* white equation text (Tommy) — the sum itself stays gold */
+  white-space: nowrap;
+}
+.initiative-total b { color: var(--gold); }
+/* The third line under each side's stats (Tommy): "Total: <Speed + roll>" —
+   muted label, and the deciding number itself coloured by outcome: GREEN on
+   the side that wins the initiative, RED on the side that loses. On a tie
+   the player wins, so their total is green and the enemy's is red. */
+.initiative-total-row {
+  font-size: 26px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* The roll popups keep their window size through the whole sequence
+   (Tommy): their "Total: …" rows only fill once the dice land, and if the
+   empty row collapsed (display:none) the window would GROW after the
+   roll. In the hit-roll and initiative popups the empty row keeps the
+   FILLED row's line box — the filled "Total: 25" measures 32px (same 26px
+   font as .initiative-speed, normal line-height) — via a min-height set to
+   that box, with visibility:hidden standing in for display:none. The DAZE
+   line reserves its height the same way (Tommy): it only appears on the
+   ATTACKER's side when it carries Daze stacks, so an empty one keeps its
+   32px line box — the popup is VERTICALLY EXTENDED to fit the line and
+   never resizes between attacks. */
+#hitroll-modal .hitroll-daze-line {
+  min-height: 32px;
+  line-height: 32px;
+}
+#hitroll-modal .hitroll-daze-line.hidden {
+  display: block !important;
+  visibility: hidden;
+}
+#hitroll-modal .initiative-total-row,
+#initiative-modal .initiative-total-row {
+  min-height: 32px;
+  line-height: 32px; /* the filled row measures exactly 32px, so the
+                       reserved box matches it to the pixel */
+}
+#hitroll-modal .initiative-total-row.hidden,
+#initiative-modal .initiative-total-row.hidden {
+  display: block !important;
+  visibility: hidden;
+}
+.initiative-total-row .initiative-total-num {
+  font-weight: 700;
+}
+.initiative-total-row .initiative-total-num.win {
+  color: var(--accent);
+}
+.initiative-total-row .initiative-total-num.lose {
+  color: var(--danger, #e06a6a);
+}
+/* VS divider (Tommy): the "VS" between the two side-by-side monsters — a
+   vertical divider (top and bottom gold rules around the word) standing in
+   the middle of the .initiative-versus row. */
+.initiative-vs {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  align-self: stretch;
+  padding: 0 2px;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+.initiative-vs::before,
+.initiative-vs::after {
+  content: "";
+  flex: 1;
+  border-left: 2px solid var(--gold);
+  opacity: .5;
+}
+/* Stable divider gap (Tommy): the hit-roll popup's #hitroll-vs keeps a
+   fixed-width result word — "MISS" (its widest outcome word) is measured
+   in the divider's own font and reserved up front — so the column never
+   resizes when "VS" flips to "HIT" / "MISS" and the two monster side
+   boxes stay exactly the same size all through the roll. */
+#hitroll-vs {
+  width: 4em; /* 4 × 28px = 112px: fits "MISS" (bold caps + 2px letter-
+                 spacing ≈ 82px) with a little slack, so "VS" / "HIT" /
+                 "MISS" all occupy the exact same box — the monster side
+                 boxes on either side never change size. The gap was
+                 tightened from the original 5em (Tommy): the word sits
+                 much closer to the monster text boxes now. */
+  padding: 0; /* no extra breathing room on the sides */
+}
+/* The hit-roll popup's divider rules match the INITIATIVE popup's style
+   (Tommy): the same flex: 1 stretch, so each rule grows to fill the
+   remaining row height — the earlier fixed-length stubs (hidden, then
+   46px/92px) are gone; #hitroll-vs keeps only its fixed 4em width above
+   so the "MISS" word never resizes the monster boxes. */
+/* Hit-roll result divider (Tommy): the hit popup's "VS" flips to "HITS" /
+   "MISSES" once the dice land. Same good-for-player / bad-for-player
+   coloring as the outcome line: GREEN (.win, var(--accent)) when good for
+   the player, RED (.lose) when bad — the divider rules take the same color
+   so the whole line reads as one result. The initiative popup's "VS" is
+   untouched (scoped to #hitroll-vs). */
+#hitroll-vs.win {
+  color: var(--accent);
+}
+#hitroll-vs.lose {
+  color: var(--danger, #e06a6a);
+}
+#hitroll-vs.win::before,
+#hitroll-vs.win::after {
+  border-left-color: var(--accent);
+}
+#hitroll-vs.lose::before,
+#hitroll-vs.lose::after {
+  border-left-color: var(--danger, #e06a6a);
+}
+/* The flipped result word wiggles in (Tommy): "HITS" / "MISSES" sits in a
+   .vs-wiggle span that shakes a few times as the divider flips, then
+   settles — a fresh span is built on every roll so the wiggle restarts. */
+#hitroll-vs .vs-wiggle {
+  display: inline-block;
+  animation: vs-wiggle .4s ease-in-out 3;
+}
+@keyframes vs-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-8deg); }
+  75% { transform: rotate(8deg); }
+}
+/* The order read-out between the rows and the button (the per-monster
+   total lines were removed — each side's "Total:" line under its stats
+   column shows those numbers instead, Tommy). */
+#initiative-result {
+  text-align: center;
+  margin: 6px 0 4px;
+}
+/* The initiative popup keeps its window size through the whole sequence
+   (Tommy): the "X goes first!" order line only fills once the dice land,
+   and if the empty line collapsed (display:none) the window would GROW
+   after the roll. The empty result keeps the FILLED line's line box — the
+   filled line measures 44px (30px .initiative-order font × 1.45 normal
+   line-height) — via a min-height set to that box, with visibility:hidden
+   standing in for display:none. Same pattern as the hit-roll popup's
+   "Total:" rows above. */
+#initiative-result.hidden {
+  display: block !important;
+  visibility: hidden;
+  min-height: 44px;
+  line-height: 44px;
+}
+/* The initiative popup's footer (Tommy): a grid cell so the roll button
+   and "Start battle" overlap in ONE slot — same size, zero layout shift.
+   Same pattern as the hit-roll/loot popups. The roll button is hidden
+   with opacity (not .hidden, which is display:none), so it stays in the
+   layout under the Start-battle button that takes its place. */
+#initiative-modal .initiative-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 72px; /* .initiative-roll-btn box: padding 14×2 + 36px font
+                       line (≈43) + 1px border ×2 — see .initiative-roll-btn. */
+}
+#initiative-modal #btn-roll-initiative {
+  grid-area: 1 / 1;
+  transition: opacity .15s ease;
+}
+#initiative-modal #btn-roll-initiative.swap-out {
+  opacity: 0;
+  pointer-events: none;
+}
+#initiative-modal #btn-start-battle {
+  grid-area: 1 / 1;
+}
+/* "Monster goes first!" (Tommy): GREEN when the player's monster goes
+   first, RED when the enemy does. */
+.initiative-order {
+  font-size: 30px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+.initiative-order.win {
+  color: var(--accent);
+}
+.initiative-order.lose {
+  color: var(--danger, #e06a6a);
+}
+/* "ATTACK hits/misses ENEMY" (Tommy): no glow/pulse — the outcome line keeps
+   its plain green (.win) / red (.lose) colour from .initiative-order only. */
+/* The green roll button at the BOTTOM of the popup (.btn.primary is green). */
+.initiative-roll-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  font-size: 36px;
+}
+/* The "Roll for Attack" → "Continue" swap (Tommy): in the hit-roll popup the
+   green button keeps the SAME box (width, height, padding, font) while it
+   switches label — the popup's size never shifts between pressing the roll
+   button and reaching "Continue". The roll button is hidden with opacity (not
+   .hidden, which is display:none), so it stays in the layout under the
+   Continue button that takes its place. */
+#hitroll-modal #btn-roll-attack {
+  grid-area: 1 / 1;
+  transition: opacity .15s ease;
+}
+#hitroll-modal #btn-roll-attack.swap-out {
+  opacity: 0;
+  pointer-events: none;
+}
+#hitroll-modal #btn-continue-attack {
+  grid-area: 1 / 1;
+}
+/* Glow on the "Roll for Attack" / "Roll for Defense" button and the popup's
+   "Continue" button (Tommy): a soft green pulse on the button's box-shadow —
+   their border is already the green --accent, so the glow reads as "press
+   me" without touching any other .btn.primary. Hidden buttons are
+   display:none, so the glow stops with them. */
+#btn-roll-attack:not(.hidden):not(:disabled),
+#btn-continue-attack:not(.hidden):not(:disabled),
+#btn-start-battle:not(.hidden):not(:disabled) {
+  animation: roll-btn-glow 1.4s ease-in-out infinite;
+}
+@keyframes roll-btn-glow {
+  0%, 100% { box-shadow: 0 0 4px 0 rgba(90, 209, 160, .35); }
+  50%      { box-shadow: 0 0 16px 4px rgba(90, 209, 160, .75); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .initiative-dice .dice.rolling,
+  .initiative-dice .dice.rolled,
+  .initiative-dice .dice.idle,
+  #btn-roll-attack,
+  #btn-continue-attack,
+  #btn-start-battle { animation: none; }
+  #hitroll-modal #btn-roll-attack { transition: none; }
+  #initiative-modal #btn-roll-initiative { transition: none; }
+}
+
+/* ---------- Stage intro (Tommy): the dramatic curtain-raiser ---------- */
+/* Opens BEFORE the initiative popup at the start of every encounter: the
+   stage number slams in, the player's monster stands on the left, a red "?"
+   flashes 3 times on the right — then the enemy pops up in its place.
+   Both monsters are tappable (like in combat) to view their stats; the
+   green "Start the Encounter!" button hands over to Initiative.
+   Same overlay pattern as the other battle popups (.modal gold border).
+   z-index 49 (Tommy): the intro sits UNDER the battle stat popup
+   (#modal-overlay, now z 61) — tapping a monster opens its stats ON TOP of
+   the intro — while staying above the battle screens. The
+   initiative/hitroll/victory popups (z 55) are never up at the same
+   time as the intro. */
+#stage-intro-overlay {
+  position: absolute;
+  inset: 0;
+  background: #000; /* fully opaque black (Tommy): the arena behind is hidden; the matchup lives in the popup */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 49;
+}
+#stage-intro-modal {
+  width: 100%;
+  max-width: 560px;
+  text-align: center;
+  border-radius: 18px;
+  padding: 30px 22px;
+  animation: modal-pop .3s ease, stage-modal-glow 1.6s ease-in-out .3s infinite;
+}
+/* Glowing border (Tommy): the intro popup's gold border pulses with a soft
+   gold halo — brighter, then dimmer, in a slow endless loop. */
+@keyframes stage-modal-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(244, 201, 93, .25); }
+  50%      { box-shadow: 0 0 28px rgba(244, 201, 93, .75), 0 0 60px rgba(244, 201, 93, .35); }
+}
+#stage-intro-stage-label {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 10px;
+  color: var(--muted);
+}
+/* The stage number: huge gold, slams in with a scale-down punch (Tommy). */
+#stage-intro-stage-number {
+  font-size: 120px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--gold);
+  text-shadow: 0 0 22px rgba(244, 201, 93, .5);
+  animation: stage-number-slam .55s cubic-bezier(.2, 1.4, .4, 1) both,
+             stage-number-wiggle 2.2s ease-in-out .55s infinite;
+}
+@keyframes stage-number-slam {
+  from { transform: scale(2.4); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+/* Wiggle, stop, wiggle, stop (Tommy): a quick shake during the first ~30%
+   of each 2.2s cycle, then dead still for the rest — the pattern repeats
+   forever while the intro is up. Starts after the slam finishes. */
+@keyframes stage-number-wiggle {
+  0%       { transform: rotate(0deg); }
+  5%, 15%  { transform: rotate(-6deg); }
+  10%, 20% { transform: rotate(6deg); }
+  25%      { transform: rotate(-3deg); }
+  30%, 100% { transform: rotate(0deg); }
+}
+/* The stage's name under the number (muted). */
+#stage-intro-name {
+  font-size: 28px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+/* The matchup row: player monster (left) — VS — the enemy side (right). */
+#stage-intro-matchup {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 10px;
+  margin: 10px 0 6px;
+}
+/* Each side is a tappable column (same affordance as the combat arena:
+   role=button + title in the markup, the pointer cursor + a soft hover
+   glow here). Before the reveal the enemy side shows the red "?" — and
+   is NOT yet tappable (pointer-events off until .revealed, added by
+   game.js when the enemy pops up): tapping it mid-flash would spoil
+   who is behind it. */
+.stage-intro-side {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 12px;
+  padding: 8px 4px;
+  transition: background .15s ease;
+}
+#stage-intro-player {
+  cursor: pointer;
+}
+#stage-intro-enemy.revealed {
+  cursor: pointer;
+}
+.stage-intro-side:hover {
+  background: var(--panel-2);
+}
+.stage-intro-emoji {
+  font-size: 110px;
+  line-height: 1.2;
+}
+/* Idle bob (Tommy): both monsters in the stage intro float gently up and
+   down — the same sprite-idle-bob sway as the combat arena. The enemy side
+   gets a negative delay so the two don't bob in lockstep (same trick as the
+   arena sprites). The reveal pop (stage-enemy-pop) plays once on bounce-in
+   and is then REMOVED by game.js, so the bob takes over from the first
+   frame (no dead beat). The red "?" keeps its own flash animation instead. */
+.stage-intro-side:not(.revealed) .stage-intro-emoji,
+#stage-intro-enemy.revealed #stage-intro-enemy-emoji {
+  animation: sprite-idle-bob 2.6s ease-in-out infinite;
+}
+#stage-intro-enemy.revealed #stage-intro-enemy-emoji:not(.pop) {
+  animation-delay: -1.3s;
+}
+.stage-intro-cname {
+  font-size: 30px;
+  font-weight: 700;
+  margin-top: 4px;
+  overflow-wrap: break-word;
+}
+/* The player's monster wears green, like the initiative popup's player row;
+   the enemy side wears the default name color (boss stages: red). */
+#stage-intro-player-name {
+  color: var(--accent);
+}
+/* Boss stages wear a red warning name (Tommy). */
+#stage-intro-enemy-name.boss {
+  color: var(--danger, #e06a6a);
+}
+/* The Training Slime (the stage-1 dummy foe) wears a red name, like a boss
+   (Tommy): game.js adds .dummy for dummy stages. */
+#stage-intro-enemy-name.dummy {
+  color: var(--danger, #e06a6a);
+}
+/* The red "?": it flashes 3 times (iteration count matches JS
+   STAGE_INTRO_FLASHES) and then KEEPS SHOWING (forwards fill) while the
+   reveal timer adds its extra breath (STAGE_INTRO_REVEAL_DELAY_MS) — the
+   "?" must not vanish the instant the flashes end (Tommy). */
+#stage-intro-question {
+  color: var(--danger, #e06a6a);
+  animation: stage-question-flash .45s ease-in-out 3 forwards;
+}
+@keyframes stage-question-flash {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: .15; transform: scale(.85); }
+}
+/* The enemy pop: a surprise bounce-in, with a gold glow behind it. The
+   bounce OVERRIDES the idle bob for its .5s (game.js removes .pop right
+   after, handing the element back to the bob — Tommy). */
+#stage-intro-enemy.pop #stage-intro-enemy-emoji {
+  animation: stage-enemy-pop .5s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+#stage-intro-enemy.pop #stage-intro-enemy-name {
+  animation: stage-enemy-pop .5s .1s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+@keyframes stage-enemy-pop {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+#stage-intro-enemy.pop {
+  animation: stage-reveal-glow 1.4s ease-in-out .3s;
+}
+@keyframes stage-reveal-glow {
+  0%   { text-shadow: 0 0 0 rgba(244, 201, 93, 0); }
+  40%  { text-shadow: 0 0 40px rgba(244, 201, 93, .9); }
+  100% { text-shadow: 0 0 12px rgba(244, 201, 93, .35); }
+}
+/* The action buttons fade in once the enemy has been revealed (Tommy):
+   the ROW is always in the layout and the green "Start the Encounter!"
+   button fades IN via an opacity swap (.swap-out) — the popup keeps its
+   size through the whole intro, no layout shift when the button appears.
+   The button keeps the "press me" glow pulse of the other roll buttons
+   (roll-btn-glow). */
+#stage-intro-actions {
+  animation: modal-pop .3s ease;
+}
+#btn-stage-intro-go.swap-out {
+  opacity: 0;
+  pointer-events: none;
+}
+#btn-stage-intro-go {
+  transition: opacity .3s ease;
+}
+#btn-stage-intro-go:not(:disabled) {
+  animation: roll-btn-glow 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-intro-side:not(.revealed) .stage-intro-emoji,
+  #stage-intro-enemy.revealed #stage-intro-enemy-emoji,
+  #stage-intro-stage-number,
+  #stage-intro-question,
+  #stage-intro-enemy.pop #stage-intro-enemy-emoji,
+  #stage-intro-enemy.pop #stage-intro-enemy-name,
+  #stage-intro-enemy.pop,
+  #stage-intro-actions,
+  #btn-stage-intro-go { animation: none; }
+  #btn-stage-intro-go { transition: none; }
+}
+
+/* ---------- Victory popup (Tommy): every defeated enemy ---------- */
+/* Celebration window shown the moment an enemy is defeated: the standard
+   gold-bordered .modal convention PLUS a glowing gold pulse around the box,
+   a big gold "Victory!" title and the green "Begin Looting" button that
+   clears it. Same overlay pattern as the other battle popups. */
+#victory-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 55;
+}
+#victory-modal {
+  width: 100%;
+  max-width: 560px;
+  text-align: center;
+  border-radius: 18px;
+  padding: 28px 22px;
+  animation: modal-pop .3s ease, victory-gold-glow 1.6s ease-in-out infinite;
+}
+/* The gold glow breathing around the box — the celebratory shine. */
+@keyframes victory-gold-glow {
+  0%, 100% { box-shadow: 0 0 10px 2px rgba(244, 201, 93, .35); }
+  50%      { box-shadow: 0 0 34px 10px rgba(244, 201, 93, .75); }
+}
+#victory-title {
+  font-size: 56px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 10px;
+  animation: victory-title-glow 1.6s ease-in-out infinite;
+}
+/* The title's own shine: a breathing gold text-shadow around the letters. */
+@keyframes victory-title-glow {
+  0%, 100% { text-shadow: 0 0 6px rgba(244, 201, 93, .4); }
+  50%      { text-shadow: 0 0 22px rgba(244, 201, 93, .9); }
+}
+#victory-sub {
+  font-size: 30px;
+  color: var(--muted);
+}
+/* The green "Begin Looting" button keeps the green "press me" pulse of the
+   other roll buttons (.initiative-roll-btn / roll-btn-glow). */
+#btn-begin-looting:not(:disabled) {
+  animation: roll-btn-glow 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  #victory-modal,
+  #victory-title,
+  #btn-begin-looting { animation: none; }
+}
+
+/* ---------- DNA chip in the top bar (Tommy): the main currency ---------- */
+/* DNA is shown in the top bar only once the player has acquired it for the
+   first time (game.js renderTopbar toggles .hidden via state.dnaSeen). The
+   🧬 icon + counter wear the game's gold accent. */
+.dna-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--gold);
+  background: var(--panel-2);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  padding: 4px 14px;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.dna-chip.hidden { display: none; }
+
+/* ---------- Looting popup (Tommy): scavenging after a won battle ---------- */
+/* The looting phase window: the standard gold-bordered .modal convention,
+   the same dice look as the initiative/hit-roll popups (rows reuse the
+   .initiative-* classes), a green "Roll for Loot" button that swaps to
+   "Continue" in the same footer slot — zero layout shift. */
+#loot-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 55;
+}
+#loot-modal {
+  width: 100%;
+  max-width: 700px;
+  border-radius: 18px;
+  padding: 22px 20px;
+  animation: modal-pop .3s ease;
+}
+#loot-title {
+  text-align: center;
+  font-size: 44px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+/* The player's monster's name is green — the same owner color as the
+   initiative popup's player row. */
+#loot-player-name { color: var(--accent); }
+/* Base reward + bonus threshold lines (Tommy): shown BEFORE the roll so the
+   player clearly sees what the defeated monster pays and what the bonus
+   check needs. */
+#loot-info {
+  text-align: center;
+  font-size: 28px;
+  margin: 6px 0 4px;
+}
+.loot-base { margin-bottom: 4px; }
+.loot-threshold { margin-bottom: 2px; }
+/* DNA amounts wear the gold accent everywhere in the popup (Tommy) — and
+   SHAKE: the earned amount ("3 🧬 DNA" in the outcome line) gets the same
+   gentle idle-shake rhythm as the shaking total number, while the preview
+   amounts before the roll stay steady. */
+.loot-dna-amt { color: var(--gold); font-weight: 700; }
+#loot-result .loot-dna-amt {
+  display: inline-block; /* transforms need a box on an inline element */
+  animation: dice-idle-shake 1s ease-in-out infinite;
+}
+/* ...but while the outcome box is still reserved/hidden it must not shake
+   invisibly — the loot phase's own .hidden rule wins. */
+#loot-modal #loot-result.hidden .loot-dna-amt { animation: none; }
+.loot-info-sub {
+  font-size: 24px;
+  margin-top: 8px;
+}
+/* The looting popup keeps its window size through the whole phase
+   (Tommy): the "Total:" row and the outcome box only fill once the dice
+   land, and if they collapsed (display:none) the window would GROW after
+   the roll. While empty both keep the FILLED box's size via a reserved
+   min-height + line-height, with visibility:hidden standing in for
+   display:none — the same pattern as the hit-roll/initiative popups.
+   - the loot popup's "Total:" row: the filled "Total: 25" measures 32px
+     (same 26px font as the initiative totals, normal line-height).
+   - the outcome box: the filled box is ≈78px — margin-top 10 + outcome
+     line 32×1.45≈47 + sub line 26×1.45≈38 — of which the 68px content
+     box is reserved here. */
+/* The loot popup's "Total:" row (Tommy): the label is WHITE (the shared
+   .initiative-total-row is muted/grey) and the deciding number wears the
+   gold accent with a gentle shake while it sits on screen — the same
+   idle-shake rhythm as the face-down dice. */
+#loot-modal #loot-player-total {
+  color: #fff;
+}
+/* ...but once the row is hidden (reserved, visibility:hidden) it must not
+   burn CPU shaking invisibly — the loot phase's own .hidden rule wins. */
+#loot-modal #loot-player-total.hidden .initiative-total-num { animation: none; }
+#loot-modal #loot-player-total .initiative-total-num {
+  color: var(--gold);
+  display: inline-block; /* transforms need a box on an inline element */
+  animation: dice-idle-shake 1s ease-in-out infinite;
+}
+#loot-modal #loot-player-total.hidden {
+  display: block !important;
+  visibility: hidden;
+  min-height: 32px;
+  line-height: 32px;
+}
+#loot-modal #loot-result.hidden {
+  display: block !important;
+  visibility: hidden;
+  min-height: 68px;
+}
+/* The outcome line (Tommy): how much DNA was earned and which threshold was
+   hit — shown once the dice have landed. */
+#loot-result {
+  text-align: center;
+  margin-top: 10px;
+}
+.loot-outcome { font-size: 32px; font-weight: 700; }
+.loot-outcome-sub { font-size: 26px; margin-top: 4px; }
+.loot-outcome-sub.win { color: var(--accent); }
+.loot-outcome-sub.lose { color: var(--muted); }
+/* The popup's footer (Tommy): a grid cell so the roll button and the
+   Continue button overlap in ONE slot — same size, zero layout shift.
+   Same pattern as the hit-roll popup. */
+#loot-modal .loot-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 72px; /* "Roll for Loot" box: padding 14×2 + 36px font line
+                      (≈43) + 1px border ×2 — see .initiative-roll-btn. */
+}
+#loot-modal #btn-roll-loot {
+  grid-area: 1 / 1;
+  transition: opacity .15s ease;
+}
+#loot-modal #btn-roll-loot.hidden { display: none; }
+#loot-modal #btn-continue-loot { grid-area: 1 / 1; }
+/* The "press me" green pulse on both loot buttons. */
+#btn-roll-loot:not(.hidden):not(:disabled),
+#btn-continue-loot:not(.hidden):not(:disabled) {
+  animation: roll-btn-glow 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  #btn-roll-loot,
+  #btn-continue-loot { animation: none; }
+  #loot-modal #btn-roll-loot { transition: none; }
+}
+
+/* ---------- Elemental Booster chooser (Tommy) ----------
+   Opens ON TOP of the Mutation Lab the moment the booster is bought: a
+   gold-bordered .modal offering 3 moves of the monster's own elemental type,
+   the player picks one. Higher z-index than the lab (55) so it always covers
+   it; same overlay look and gold modal convention as every other popup. */
+#booster-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .72); /* lets the lab show through behind it */
+  display: flex;
+  /* HIGH on the screen (Tommy): the window sits toward the TOP instead of
+     dead center, so the Mutation Lab behind it stays partly visible below.
+     flex-start + a top padding places it; the modal keeps its own height. */
+  align-items: flex-start;
+  justify-content: center;
+  padding: 16px 16px 0;
+  padding-top: 6vh;
+  z-index: 58;
+}
+#booster-modal {
+  width: 100%;
+  /* DISTINCTIVELY WIDER than the Mutation Lab (700px, Tommy): the booster
+     window pops out at 860px so the two popups never look the same. */
+  max-width: 860px;
+  border-radius: 18px;
+  padding: 22px 20px;
+  /* Glowing opening (Tommy): the standard pop-in PLUS a breathing gold
+     glow around the box while the player picks a move. */
+  animation: modal-pop .3s ease, booster-gold-glow 1.6s ease-in-out infinite;
+  /* Never taller than the screen: on a short viewport the three move boxes
+     scroll inside the window instead of running off the bottom. */
+  max-height: 88vh;
+  overflow-y: auto;
+}
+/* The gold glow breathing around the booster window — the opening shine
+   (same recipe as the victory glow). */
+@keyframes booster-gold-glow {
+  0%, 100% { box-shadow: 0 0 10px 2px rgba(244, 201, 93, .35); }
+  50%      { box-shadow: 0 0 34px 10px rgba(244, 201, 93, .75); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #booster-modal { animation: modal-pop .3s ease; }
+}
+#booster-title {
+  text-align: center;
+  font-size: 44px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+#booster-sub {
+  text-align: center;
+  font-size: 26px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+#booster-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* One offered move (Tommy): a ROW holding the move box on the left and its
+   Learn button on the right — the button sits OUTSIDE the move's text box.
+   The row stretches so all three rows share the same height. */
+.booster-move-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+/* The move box mirrors the COMBAT move-select button (.move-grid .btn):
+   same blue border (every move box is blue — green is the player monster's
+   color), same background, same 3-line build (name, badges, muted meta
+   line) at the same sizes. The FIXED min-height keeps all three boxes the
+   same size regardless of how their text wraps. */
+.booster-move-box {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 132px; /* one fixed size for all three boxes */
+  background: var(--panel-2);
+  border: 2px solid var(--water, #5aa8e0);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 30px;
+  color: var(--text);
+  cursor: pointer; /* tapping the box opens its full rules text */
+  transition: border-color .15s ease;
+}
+.booster-move-box:hover { border-color: var(--gold); }
+.booster-move-box .mv-name { display: block; margin-bottom: 4px; }
+.booster-move-box .mt {
+  display: block;
+  font-size: 26px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+/* The gold accent on the Power segment and the green on the Cost segment —
+   same colours as the combat move buttons (.mp / .mc). */
+.booster-move-box .mt .mp { color: var(--gold, #f4c95d); }
+.booster-move-box .mt .mc { color: var(--accent); }
+.booster-pick {
+  flex: 0 0 auto;
+  align-self: center;
+  font-size: 26px;
+  padding: 10px 16px;
+}
+
+/* ---------- Elemental Mutation chooser (Tommy) ----------
+   Opens ON TOP of the Mutation Lab the moment the stage-2 "Elemental
+   Mutation" card is bought — same shape and layer as the booster chooser:
+   higher z-index than the lab (55) so it always covers it, HIGH on the
+   screen so the lab stays partly visible below. The rows reuse the
+   booster chooser's .booster-move-row / .booster-move-box / .booster-pick
+   styles, so only the overlay + modal need their own rules here. WITHOUT
+   this block the overlay had no positioning at all — a plain div stuck at
+   the page flow, which is why buying the Elemental Mutation appeared to
+   open nothing. */
+#elemental-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .72); /* lets the lab show through behind it */
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 16px 16px 0;
+  padding-top: 6vh;
+  z-index: 58;
+}
+#elemental-modal {
+  width: 100%;
+  /* Same distinctively wider window as the booster chooser (860px). */
+  max-width: 860px;
+  border-radius: 18px;
+  padding: 22px 20px;
+  /* Breathing gold glow while the player picks, same as the booster. */
+  animation: modal-pop .3s ease, booster-gold-glow 1.6s ease-in-out infinite;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  #elemental-modal { animation: modal-pop .3s ease; }
+}
+#elemental-title {
+  text-align: center;
+  font-size: 44px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+#elemental-sub {
+  text-align: center;
+  font-size: 26px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+#elemental-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* The type boxes: same box as the booster rows, but the TYPE name sits
+   centred inside it (no meta lines like the move boxes carry). */
+#elemental-cards .booster-move-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 96px;
+  cursor: default; /* not a move box — tapping it does nothing */
+}
+
+/* ---------- Mutation Lab popup (Tommy): the DNA shop between battles ---------- */
+/* Same gold-bordered .modal convention and overlay look as the looting
+   popup; the body is a stack of mutation offer cards, each with the
+   mutation's name/effect and a Buy button, plus a Skip footer button. */
+#mutation-overlay {
+  position: absolute;
+  inset: 0;
+  /* Plain black backdrop (Tommy) — no faded/translucent layer, same as
+     the stage intro's opaque black. */
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 55;
+}
+#mutation-modal {
+  width: 100%;
+  max-width: 700px;
+  border-radius: 18px;
+  padding: 22px 20px;
+  animation: modal-pop .3s ease;
+}
+#mutation-title {
+  text-align: center;
+  font-size: 44px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+/* The rainbow word (Tommy): "MUTATING!" in the lab title cycles the hue so
+   it shimmers through the spectrum; the rest of the title stays gold. */
+.mutating-rainbow {
+  background: linear-gradient(90deg,
+    #ff4d4d, #ffa64d, #ffe14d, #6dff4d, #4dffdb, #4d9dff, #b44dff, #ff4dd2);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mutating-rainbow-shift 3s linear infinite;
+}
+@keyframes mutating-rainbow-shift {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mutating-rainbow { animation: none; }
+}
+/* The champion's icon (Tommy): the species emoji floats below the title
+   with the same sprite-idle-bob sway as the combat arena, and it is
+   tappable — it opens the monster detail popup (current stats). It
+   carries a gold border (Tommy), like the popup panels. The pointer
+   cursor + hover tint signal the tap target. */
+#mutation-hero {
+  text-align: center;
+  margin: 2px 0 6px;
+}
+#mutation-hero-emoji {
+  display: inline-block;
+  font-size: 84px;
+  line-height: 1.2;
+  cursor: pointer;
+  border: 3px solid var(--gold);
+  border-radius: 16px;
+  padding: 4px 10px;
+  transition: background .15s ease;
+  animation: sprite-idle-bob 2.6s ease-in-out infinite;
+}
+#mutation-hero-emoji:hover {
+  background: var(--panel-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  #mutation-hero-emoji { animation: none; }
+}
+#mutation-dna-balance {
+  text-align: center;
+  font-size: 28px;
+  margin: 4px 0 12px;
+}
+#mutation-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.mutation-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+/* The bought-out slot (Tommy): the shop ALWAYS keeps every card on screen
+   in a fixed order, so the popup's size never changes between purchases.
+   The sold card is the SAME card it always was — same text, same layout,
+   same line wraps — only faded out with a STRIKE-THROUGH line across the
+   item's name (.mutation-title-sold), so nothing is added to the layout
+   and the card's box stays the exact size it was before the purchase. */
+.mutation-card.mutation-card-sold {
+  opacity: .4;
+}
+/* Hidden until the booster is bought (Tommy): on the tutorial's gated
+   booster shop visit the 2 random cards are hidden entirely — only the
+   booster card shows until the booster is purchased. The slot's cards are
+   already built in the DOM; this class simply keeps them off screen, and
+   the re-render after the booster purchase drops the class so they appear.
+   display:none (not visibility) so the flex column collapses to just the
+   booster card. */
+.mutation-card.mutation-card-hidden {
+  display: none;
+}
+/* The strike-through sold marker (Tommy): one line straight through the
+   title, drawn on the title itself — pure decoration, zero layout impact. */
+.mutation-title.mutation-title-sold {
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+}
+.mutation-info { min-width: 0; }
+.mutation-title { font-size: 30px; font-weight: 700; }
+/* Rarity colours on mutation shop cards (Tommy): a rarity class tints the
+   card's BORDER and TITLE with that rarity's colour — Common is the default
+   white text/border, so it needs no class. Green Uncommon (e.g. the
+   elemental Booster), Blue Rare, Purple Epic, Gold Legendary follow.
+   .rarity-common is a no-op by definition (defaults are white). */
+.mutation-card.rarity-uncommon { border-color: var(--rarity-uncommon); }
+.mutation-card.rarity-uncommon .mutation-title { color: var(--rarity-uncommon); }
+.mutation-card.rarity-rare { border-color: var(--rarity-rare); }
+.mutation-card.rarity-rare .mutation-title { color: var(--rarity-rare); }
+.mutation-card.rarity-epic { border-color: var(--rarity-epic); }
+.mutation-card.rarity-epic .mutation-title { color: var(--rarity-epic); }
+.mutation-card.rarity-legendary { border-color: var(--rarity-legendary); }
+.mutation-card.rarity-legendary .mutation-title { color: var(--rarity-legendary); }
+/* White, NOT the muted grey (Tommy): the mutation shop's card text reads in
+   plain white like the rest of the shop copy — description lines included. */
+.mutation-desc { font-size: 26px; color: var(--text); margin-top: 2px; }
+.mutation-cost { font-size: 26px; margin-top: 2px; }
+.mutation-buy {
+  flex-shrink: 0;
+  font-size: 26px;
+  padding: 10px 16px;
+}
+.mutation-buy:disabled { opacity: .45; }
+.mutation-actions { text-align: center; }
+#btn-mutation-skip:not(:disabled) {
+  animation: roll-btn-glow 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  #btn-mutation-skip { animation: none; }
+}
+
+/* ---------- Hit-roll popup (Tommy): every attack is rolled on the dice ---------- */
+/* The hit roll reuses the initiative popup's rows/dice/totals (same classes,
+   same look); only its own title, subtitle and width are new. */
+#hitroll-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 55;
+}
+#hitroll-modal {
+  width: 100%;
+  max-width: 700px;
+  border-radius: 18px;
+  padding: 22px 20px;
+  animation: modal-pop .3s ease;
+}
+/* The popup's footer (Tommy): a grid cell so the roll button and the
+   Continue button overlap in ONE slot — same size, zero layout shift.
+   The rows reserve the footer's height from the start (min-height set to
+   the button box), so the WINDOW matches the Continue-button phase even
+   while the roll button is still the only thing in it. */
+#hitroll-modal .hitroll-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 72px; /* "Roll for Attack" box: padding 14×2 + 36px font line
+                      (≈43) + 1px border ×2 — see .initiative-roll-btn. */
+}
+#hitroll-title {
+  text-align: center;
+  font-size: 44px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+/* The enemy's attack (Tommy): red "Enemy Attack" title — the player's
+   own popup has NO title (the neutral "🎲 Hit Roll" was removed, the
+   element gets .hidden). */
+#hitroll-title.enemy {
+  color: var(--danger, #e06a6a);
+}
+/* The move textbox (Tommy): the move shown like the combat move-select
+   buttons — name, elemental + category tags, "Power N · Cost …" — for
+   BOTH the player's own attack and the enemy's. */
+.hitroll-sub {
+  text-align: center;
+  font-size: 26px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+/* The move is shown in a BOX — the same textbox look as the combat
+   move-select buttons (.move-grid .btn): same border, background and
+   radius, with the move name on its own line and the elemental +
+   category tags beneath it. Used for every attack (player and enemy). */
+.hitroll-move-box {
+  /* Full width (Tommy): the move textbox spans the whole popup width to
+     leave room for longer move info (flavor text under the Power/Cost
+     line). The #hitroll-sub flex wrapper stretches it. */
+  flex: 1 1 100%;
+  /* White border (Tommy): the move textbox wears a neutral white border
+     instead of the combat move boxes' blue. */
+  border: 1px solid #fff;
+  background: var(--panel-2);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--text);
+}
+.hitroll-move-box .mv-name { display: block; margin-bottom: 4px; }
+/* The meta line matches the combat move buttons: muted line, "Power N" in
+   yellow (.mp, var(--gold)), "Cost …" in green (.mc, var(--accent)). */
+.hitroll-move-box .mt { display: block; font-size: 26px; color: var(--muted); margin-top: 5px; }
+.hitroll-move-box .mt .mp { color: var(--gold, #f4c95d); }
+.hitroll-move-box .mt .mc { color: var(--accent); }
+/* Flavor text (Tommy): a short muted line under the "Power N · Cost …"
+   meta line, shown only for moves that define `flavor` (Leaf Claw first).
+   Smaller and lighter than the meta line, wrapping over the full box.
+   It is the LAST line of the box (Tommy): for moves that also carry a
+   rule line (Puff Up), the order is name → tags → meta → rule line →
+   flavor. */
+.hitroll-move-box .mv-flavor {
+  display: block;
+  margin-top: 6px;
+  font-size: 22px;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--muted);
+  text-align: center;
+}
+/* Section gaps (Tommy): the three stacked sections of the attack popup —
+   the move textbox, the MONSTER vs MONSTER rows with the dice, and the
+   Base Power/Resistance damage preview — get a decent sized gap between
+   each pair so the popup reads as clearly separated blocks. */
+#hitroll-modal .hitroll-sub { margin-bottom: 72px; }
+/* Role icons (Tommy): the ⚔️ attacker / 🛡️ defender icon sits centred on
+   each monster's column, lifted into the gap between the move textbox and
+   the monster rows (#hitroll-sub's 72px bottom margin) — visually it
+   belongs to that gap without eating into the rows. Set per attack in
+   game.js: the actor's side gets ⚔️, the other 🛡️. */
+.hitroll-role {
+  font-size: 40px;
+  line-height: 1;
+  margin-bottom: 4px;
+  transform: translateY(calc(-100% - 26px));
+  pointer-events: none;
+}
+#hitroll-modal .initiative-versus { margin-bottom: 0; }
+/* Attack-direction arrow (Tommy): a chunky ➤ always pointing FROM the ⚔️
+   attacker TO the 🛡️ defender, centred on the SAME column as the "VS"
+   divider (#hitroll-vs) in the middle of the row. ABSOLUTELY positioned
+   (Tommy) — it is out of the flex flow, so the two monster cards keep their
+   exact size and position. Anchored like the role icons (12px column
+   padding + the same -100% - 26px lift) so it sits on their line in the
+   gap above the cards. game.js toggles .flip when the enemy attacks (the
+   attacker is then on the RIGHT, so the arrow points left). */
+#hitroll-versus { position: relative; }
+.hitroll-arrow {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--gold, #f4c95d);
+  transform: translate(-50%, calc(-100% - 26px));
+  pointer-events: none;
+}
+.hitroll-arrow.flip { transform: translate(-50%, calc(-100% - 26px)) scaleX(-1); }
+/* The #hitroll-result "ATTACK hits/misses TARGET" outcome line was REMOVED
+   (Tommy) — the HITS/MISSES divider (#hitroll-vs) carries the result now.
+   .initiative-order .win/.lose above still styles the initiative popup. */
+
+/* Damage preview (Tommy): above the "Roll for attack" button — base power,
+   the defender's resistance for this attack, and the final damage a hit
+   would deal. Damage is deterministic, so these numbers are exact. */
+#hitroll-damage-preview {
+  /* 72px top margin (Tommy): the gap between the monster row above and
+     this Base Power/Resistance preview. */
+  margin: 72px 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--gold, #f4c95d);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dmg-preview-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 26px;
+  color: var(--muted);
+}
+/* Label colors (Tommy): in the player's attack popup "Base Power" wears
+   the GREEN accent and "Enemy's … Resistance" wears RED — the resistance
+   belongs to the enemy. In the ENEMY's attack popup the colours flip:
+   "Base Power" wears RED (.dmg-k-power-red) and the "Your monster's …
+   Resistance" label wears GREEN (.dmg-k-res-green) — the resistance
+   belongs to the player's defending monster there. */
+.dmg-preview-line .dmg-k-power { color: var(--accent); }
+.dmg-preview-line .dmg-k-res { color: var(--danger, #e06a6a); }
+.dmg-preview-line .dmg-k-power-red { color: var(--danger, #e06a6a); }
+.dmg-preview-line .dmg-k-res-green { color: var(--green, #5ad1a0); }
+/* The numbers stay gold — matching the popup's other key stats. */
+.dmg-preview-line .dmg-preview-num {
+  color: var(--gold, #f4c95d);
+  font-weight: 700;
+}
+/* Resistance effect, coloured like the roll totals: positive resistance
+   (less damage taken) is red; negative (more damage taken) is green. */
+.dmg-preview-line .dmg-preview-num.win { color: var(--accent); }
+.dmg-preview-line .dmg-preview-num.lose { color: var(--danger, #e06a6a); }
+/* The final line: what the attack would deal if it hits. */
+.dmg-preview-line.dmg-final {
+  border-top: 1px solid var(--border, rgba(255,255,255,.15));
+  padding-top: 6px;
+  color: var(--text, inherit);
+}
+.dmg-preview-line.dmg-final .dmg-preview-final {
+  /* Red (Tommy): the final damage number stands out in danger red. */
+  color: var(--danger, #e06a6a);
+  font-weight: 800;
+  font-size: 30px;
+}
+/* A hit LANDED (Tommy): the final line becomes a bold "DAMAGE DEALT" and
+   the number wiggles to draw the eye to the damage. The label wears the
+   color of the outcome for the player: RED when the enemy's attack struck
+   (.landed-enemy), GREEN when the player's attack connected (.landed-player)
+   — the number itself stays bold red in both cases. */
+.dmg-preview-line.dmg-final-landed.landed-enemy .dmg-preview-k {
+  color: var(--danger, #e06a6a);
+  font-weight: 800;
+}
+.dmg-preview-line.dmg-final-landed.landed-player .dmg-preview-k {
+  color: var(--accent);
+  font-weight: 800;
+}
+/* Wiggle: a small rotational shake on the landed damage number. */
+.dmg-preview-line .dmg-wiggle {
+  display: inline-block;
+  animation: dmg-wiggle .5s ease-in-out infinite;
+}
+@keyframes dmg-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+
+/* ---------- Wide screens: keep portrait feel ---------- */
+@media (min-aspect-ratio: 9/16) {
+  body { display: flex; justify-content: center; }
+}
