@@ -4438,3 +4438,540 @@ html, body {
     padding: 22px 60px 4px;
   }
 }
+/* ============================================================
+   Mobile text shrink (Tommy): general in-game text renders TOO BIG
+   on phones. Every vw-based text font-size above is restated here at
+   80% — scoped to phone-like portrait screens (max-aspect-ratio 9:16),
+   so desktop (landscape windows) is untouched. Emoji/icon/sprite sizes
+   and the main-menu rules are intentionally NOT included: the menu
+   keeps its own tuned shrink block above. Desktop values are the px
+   caps in the base rules and are unchanged.
+   ============================================================ */
+@media (max-aspect-ratio: 9/16) {  .logo { font-weight: 700; font-size: clamp(18.88px, 7.7949vw, 30.4px); }
+  #btn-menu { padding: 8px 14px; font-size: clamp(14.88px, 6.1538vw, 24px); }
+  .screen h2 { margin: 4px 0 10px; font-size: clamp(22px, 9.3023vw, 40px); }
+  .screen h3 { margin: 14px 0 6px; font-size: clamp(18.88px, 7.7949vw, 30.4px); color: var(--muted); }
+  .small { font-size: clamp(14.88px, 6.1538vw, 24px); }
+  .card .name { font-weight: 600; font-size: clamp(17.84px, 7.3846vw, 28.8px); }
+  .card .sub { font-size: clamp(14.88px, 6.1538vw, 24px); color: var(--muted); margin-top: 3px; }
+  .type-badge { display: inline-block;
+  font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-left: 6px;
+  vertical-align: middle; }
+  .mut-tag { display: inline-block;
+  font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-left: 6px;
+  vertical-align: middle;
+  background: rgba(163,230,53,.2);
+  color: var(--mutation); }
+  .m-foot .mut-tag { font-size: clamp(9.92px, 4.1026vw, 16px); padding: 2px 8px; }
+  #mut-tip { position: fixed;
+  z-index: 62; /* above #modal-overlay (61) — the tip rides on top of popups */
+  background: var(--panel-2);
+  border: 1px solid var(--mutation);
+  color: var(--mutation);
+  font-size: clamp(9.92px, 4.1026vw, 16px);
+  padding: 6px 12px;
+  border-radius: 10px;
+  max-width: 80vw;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none; /* never intercepts taps — it is display-only */
+  transition: opacity .12s ease; }
+  #mut-tip2 { position: fixed;
+  z-index: 63;
+  background: var(--panel-2);
+  border: 1px solid var(--mutation);
+  color: var(--mutation);
+  font-size: clamp(9.92px, 4.1026vw, 16px);
+  padding: 6px 12px;
+  border-radius: 10px;
+  max-width: 80vw;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease; }
+  .res-item { display: inline-block;
+  font-size: clamp(11.92px, 4.923vw, 19.2px);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--muted); }
+  .res-item.res-zero { font-size: clamp(10.88px, 4.5128vw, 17.6px); }
+  .m-name { font-weight: 700; font-size: clamp(14.88px, 6.1538vw, 24px); }
+  .m-stat .k { font-size: clamp(9.92px, 4.1026vw, 16px);
+  /* Stat/resistance labels are WHITE, not the muted grey (Tommy): e.g.
+     "RESILIENCE", "🔥 FIRE" — applies to every stat block (combat popup,
+     monster modal, hatch reveal, compendium). */
+  color: #fff;
+  text-transform: uppercase; }
+  .m-stat .v { font-weight: 700; font-size: clamp(11.92px, 4.923vw, 19.2px); }
+  .m-res .res-title { display: block;
+  font-size: clamp(10.88px, 4.5128vw, 17.6px);
+  margin-bottom: 4px;
+  text-align: center; }
+  .m-stats .res-title { text-transform: uppercase;
+  color: #fff;
+  display: block;
+  font-size: clamp(10.88px, 4.5128vw, 17.6px);
+  margin-bottom: 4px;
+  text-align: center; }
+  .m-foot { margin-top: 10px; font-size: clamp(9.92px, 4.1026vw, 16px); color: var(--muted); }
+  .m-move-box .k { display: block;
+  font-size: clamp(9.92px, 4.1026vw, 16px);
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 6px; }
+  .m-move-box .v { font-size: clamp(12.88px, 5.3334vw, 20.8px); font-weight: 600; }
+  .m-move-box .v .type-badge { font-size: clamp(11.92px, 4.923vw, 19.2px); }
+  .m-move-box .mt { display: block;
+  margin-top: 4px;
+  font-size: clamp(10.88px, 4.5128vw, 17.6px);
+  font-weight: 400;
+  color: var(--muted); }
+  .pop-move-box { /* White border (Tommy): consistent with every other move box (#fff). */
+  border: 1px solid #fff;
+  background: var(--panel-2);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  color: var(--text);
+  /* Centered text (Tommy): name line, tags row and meta line all center. */
+  text-align: center; }
+  .pop-move-box .mt { display: block; font-size: clamp(10.88px, 4.5128vw, 17.6px); color: var(--muted); margin-top: 5px; }
+  #move-rules-modal .mr-name { font-size: clamp(14.88px, 6.1538vw, 24px);
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 8px; }
+  #move-rules-modal .mr-meta { font-size: clamp(11.92px, 4.923vw, 19.2px);
+  color: var(--muted);
+  text-align: center;
+  margin-top: 4px; }
+  #move-rules-modal .mr-flavor { margin-top: 6px;
+  font-size: clamp(11.92px, 4.923vw, 19.2px);
+  font-style: italic;
+  color: var(--muted);
+  text-align: center; }
+  #move-rules-modal .k { display: block;
+  font-size: clamp(9.92px, 4.1026vw, 16px);
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-top: 12px; }
+  #move-rules-modal .mr-rules { margin-top: 4px;
+  font-size: clamp(11.92px, 4.923vw, 19.2px);
+  color: var(--text); }
+  .btn { border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: clamp(15.84px, 6.5641vw, 25.6px);
+  font-weight: 600;
+  cursor: pointer; }
+  .btn.wide { width: 100%; margin-top: 14px; padding: 14px; font-size: clamp(17.84px, 7.3846vw, 28.8px); }
+  .btn.small-btn { padding: 9px 14px; font-size: clamp(14.88px, 6.1538vw, 24px); }
+  .picker-slot { flex: 1;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--panel-2);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  font-size: clamp(14.88px, 6.1538vw, 24px);
+  padding: 8px; }
+  .picker-x { font-size: clamp(21.12px, 8.9302vw, 38.4px); color: var(--muted); }
+  .egg-slot .egg-label { font-size: clamp(12.88px, 5.3334vw, 20.8px); color: var(--muted); text-align: center; }
+  .dungeon-name { font-weight: 600; font-size: clamp(16.88px, 6.9743vw, 27.2px); }
+  .dungeon-clear { font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  color: var(--accent);
+  font-weight: 700;
+  margin-left: 6px; }
+  .dungeon-sub { font-size: clamp(13.92px, 5.7436vw, 22.4px); color: var(--muted); }
+  .dungeon-select-btn { flex: 0 0 auto;
+  margin-left: auto;
+  font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  white-space: nowrap;
+  color: #fff; }
+  .turn-banner-text { font-size: clamp(22.88px, 9.6744vw, 41.6px);
+  font-weight: 800;
+  color: var(--text);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .7);
+  background: rgba(15, 20, 32, .72);
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  padding: 6px 26px;
+  animation: turn-banner-pop .75s ease both; }
+  .cname { font-size: clamp(14.88px, 6.1538vw, 24px); font-weight: 600; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta-row { position: relative;
+  font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  color: var(--muted);
+  margin-top: 4px;
+  height: 42px; /* one-badge reserve; :has() below grows it per badge count */ }
+  .meta-row .type-badge { /* Static flow badges inside a centered flex row (Tommy): the Elemental
+     Mutation can add a second type badge ("Level 1 Grass" + "Level 1
+     Fire") — absolutely positioning every badge at the same centre point
+     stacked them on top of each other, unreadable. The badges now sit in
+     normal flex flow instead (the row is still a fixed-height slot in the
+     combatant card, so nothing in the flow reflows when they appear). */
+  margin: 0;
+  font-size: clamp(11.92px, 4.923vw, 19.2px);
+  white-space: nowrap; }
+  .status-badge { display: inline-block;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(180, 138, 240, .2);
+  color: var(--poison);
+  border: 1px solid rgba(180, 138, 240, .5);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: clamp(10.88px, 4.5128vw, 17.6px);
+  cursor: help; /* the hover title is the summary */ }
+  .vs { font-size: clamp(16.88px, 6.9743vw, 27.2px); color: var(--muted); font-weight: 700; }
+  .log { /* Combat log: fixed height showing 6 lines (6 x 30px x 1.5), newest
+     line at the bottom, older lines scroll up inside the box. */
+  height: calc(6 * 30px * 1.5 + 16px);
+  overflow-y: auto;
+  font-size: clamp(14.88px, 6.1538vw, 24px);
+  line-height: 1.5; }
+  .screen .move-title { font-size: clamp(14.88px, 6.1538vw, 24px);
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 8px;
+  /* Centered over the FIRST move-button column (Tommy): the move grid is a
+     2-column grid, so half the grid width is the first column's center. */
+  text-align: center;
+  width: 50%; }
+  .move-grid .btn { padding: 12px; font-size: clamp(14.88px, 6.1538vw, 24px); }
+  .move-grid .btn .mt { display: block; font-size: clamp(12.88px, 5.3334vw, 20.8px); color: var(--muted); margin-top: 5px; }
+  .energy-row { display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  margin-top: 6px;
+  /* Bottom breathing room (Tommy): the row is the combatant box's last
+     child and the box has no padding, so the chips' bottom edge used to sit
+     flush against the box border — when both were gold (active box + energy
+     flash) they merged into one line. The margin keeps them apart. */
+  margin-bottom: 8px;
+  font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  /* FIXED-HEIGHT CONTAINER (Tommy): the row used to grow from one line
+     ("Energy: 0") to two chip lines when energy was stored, shifting the
+     whole combatant card. Now it keeps a fixed height — two chip lines
+     (2 x 26px x 1.45 + 8px gap ≈ 84px) — and the chips are absolutely
+     positioned inside it, so energy changes can never reflow the layout. */
+  height: 84px;
+  position: relative; }
+  .tab { flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 0 12px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: clamp(17.84px, 7.3846vw, 28.8px);
+  cursor: pointer; }
+  .tab span { font-size: clamp(12.88px, 5.3334vw, 20.8px); font-weight: 600; }
+  #modal .stat .v { font-weight: 700; font-size: clamp(19.84px, 8.2051vw, 32px); }
+  #modal .stat .k { font-size: clamp(12.88px, 5.3334vw, 20.8px); color: #fff; text-transform: uppercase; }
+  #compendium-modal-title { /* min-width:0 lets the title shrink (wrapping if needed) so the X button
+     never gets pushed out of the panel. */
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  font-size: clamp(18.88px, 7.7949vw, 30.4px);
+  font-weight: 800; }
+  .prof-intro-name { font-size: clamp(16.88px, 6.9743vw, 27.2px);
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-align: center;
+  margin-top: -6px; }
+  .prof-intro-bubble { position: relative;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 20px;
+  font-size: clamp(17.84px, 7.3846vw, 28.8px);
+  font-weight: 600;
+  text-align: center;
+  width: 100%; }
+  .btn.prof-intro-ok { margin-top: 6px;
+  min-width: 220px;
+  padding: 14px 40px;
+  font-size: clamp(19.84px, 8.2051vw, 32px);
+  font-weight: 800;
+  background: var(--accent);
+  border-color: var(--accent-dark);
+  color: #06251a; }
+  #starter-celebrate-name { font-size: clamp(16.88px, 6.9743vw, 27.2px);
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-align: center;
+  margin-top: -6px; }
+  #energy-tutorial-line .type-badge { font-size: clamp(14.88px, 6.1538vw, 24px); margin-left: 2px; }
+  #howto-title { text-align: center;
+  font-size: clamp(22.88px, 9.6744vw, 41.6px);
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 18px; }
+  .howto-step-text { font-weight: 700; font-size: clamp(17.84px, 7.3846vw, 28.8px); }
+  .howto-op { font-size: clamp(21.84px, 9.0257vw, 35.2px); color: var(--muted); font-weight: 700; }
+  .starter-egg .egg-label { font-size: clamp(13.92px, 5.7436vw, 22.4px); color: var(--muted); }
+  #starter-panels .stat .v { font-weight: 700; font-size: clamp(17.84px, 7.3846vw, 28.8px); }
+  #starter-panels .stat .k { font-size: clamp(11.92px, 4.923vw, 19.2px); color: #fff; text-transform: uppercase; }
+  #modal .reveal-head .sub { font-size: clamp(12.88px, 5.3334vw, 20.8px); color: var(--muted); margin-top: 3px; }
+  .gacha-particle { position: absolute;
+  left: var(--gx);
+  top: var(--gy);
+  font-size: clamp(17.84px, 7.3846vw, 28.8px);
+  animation: gacha-burst 1.15s cubic-bezier(.15, .6, .4, 1) both; }
+  .gameover-title { font-size: clamp(21.84px, 9.0257vw, 35.2px);
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-top: 4px; }
+  .gameover-sub { font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  color: var(--muted);
+  margin-top: 8px; }
+  .modal-close { position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(10.88px, 4.5128vw, 17.6px);
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer; }
+  .menu-scene .egg-a { left: 24%; bottom: 3%;  font-size: clamp(20.8px, 8.6154vw, 33.6px); animation: chick-bob 3.1s ease-in-out infinite; }
+  .menu-scene .egg-b { left: 54%; bottom: 4%;  font-size: clamp(17.84px, 7.3846vw, 28.8px); animation: chick-bob 2.7s ease-in-out infinite; animation-delay: -.9s; }
+  .menu-scene .flower { left: 42%; bottom: 2%;  font-size: clamp(19.84px, 8.2051vw, 32px); }
+  .close-x { width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid var(--danger, #e05a5a);
+  background: rgba(20, 30, 48, .72);
+  color: var(--danger, #e05a5a);
+  font-size: clamp(14.88px, 6.1538vw, 24px);
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px); }
+  #initiative-title { text-align: center;
+  font-size: clamp(21.84px, 9.0257vw, 35.2px);
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 14px; }
+  .initiative-name { font-weight: 700;
+  font-size: clamp(15.84px, 6.5641vw, 25.6px);
+  /* Let the name wrap onto a second line instead of running under the
+     dice; ellipsis only clips as a last resort. */
+  overflow-wrap: break-word; }
+  .initiative-hp { font-size: clamp(11.92px, 4.923vw, 19.2px); }
+  .initiative-speed { font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  color: var(--muted); }
+  .initiative-total { font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  color: #fff; /* white equation text (Tommy) — the sum itself stays gold */
+  white-space: nowrap; }
+  .initiative-total-row { font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  color: var(--muted);
+  white-space: nowrap; }
+  .initiative-vs { display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  align-self: stretch;
+  padding: 0 2px;
+  font-size: clamp(13.92px, 5.7436vw, 22.4px);
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 2px; }
+  .initiative-order { font-size: clamp(14.88px, 6.1538vw, 24px);
+  font-weight: 700;
+  margin-top: 4px; }
+  .initiative-roll-btn { width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  font-size: clamp(17.84px, 7.3846vw, 28.8px); }
+  #stage-intro-stage-label { font-size: clamp(14.88px, 6.1538vw, 24px);
+  font-weight: 700;
+  letter-spacing: 10px;
+  color: var(--muted); }
+  #stage-intro-stage-number { font-size: clamp(52.8px, 22.3256vw, 96px);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--gold);
+  text-shadow: 0 0 22px rgba(244, 201, 93, .5);
+  animation: stage-number-slam .55s cubic-bezier(.2, 1.4, .4, 1) both,
+             stage-number-wiggle 2.2s ease-in-out .55s infinite; }
+  #stage-intro-name { font-size: clamp(13.92px, 5.7436vw, 22.4px);
+  color: var(--muted);
+  margin-bottom: 12px; }
+  .stage-intro-cname { font-size: clamp(14.88px, 6.1538vw, 24px);
+  font-weight: 700;
+  margin-top: 4px;
+  overflow-wrap: break-word; }
+  #victory-title { font-size: clamp(24.64px, 10.4186vw, 44.8px);
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 10px;
+  animation: victory-title-glow 1.6s ease-in-out infinite; }
+  #victory-sub { font-size: clamp(14.88px, 6.1538vw, 24px);
+  color: var(--muted); }
+  .dna-chip { display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(14.88px, 6.1538vw, 24px);
+  font-weight: 700;
+  color: var(--gold);
+  background: var(--panel-2);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  padding: 4px 14px;
+  margin-right: 8px;
+  white-space: nowrap; }
+  #loot-title { text-align: center;
+  font-size: clamp(21.84px, 9.0257vw, 35.2px);
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 12px; }
+  #loot-info { text-align: center;
+  font-size: clamp(13.92px, 5.7436vw, 22.4px);
+  margin: 6px 0 4px; }
+  .loot-info-sub { font-size: clamp(11.92px, 4.923vw, 19.2px);
+  margin-top: 8px; }
+  .loot-outcome { font-size: clamp(15.84px, 6.5641vw, 25.6px); font-weight: 700; }
+  .loot-outcome-sub { font-size: clamp(12.88px, 5.3334vw, 20.8px); margin-top: 4px; }
+  #booster-title { text-align: center;
+  font-size: clamp(21.84px, 9.0257vw, 35.2px);
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 6px; }
+  #booster-sub { text-align: center;
+  font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  color: var(--muted);
+  margin-bottom: 14px; }
+  .booster-move-box { flex: 1 1 auto;
+  min-width: 0;
+  min-height: 132px; /* one fixed size for all three boxes */
+  background: var(--panel-2);
+  border: 2px solid var(--water, #5aa8e0);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: clamp(14.88px, 6.1538vw, 24px);
+  color: var(--text);
+  cursor: pointer; /* tapping the box opens its full rules text */
+  transition: border-color .15s ease; }
+  .booster-move-box .mt { display: block;
+  font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  color: var(--muted);
+  margin-top: 5px; }
+  .booster-pick { flex: 0 0 auto;
+  align-self: center;
+  font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  padding: 10px 16px; }
+  #elemental-title { text-align: center;
+  font-size: clamp(21.84px, 9.0257vw, 35.2px);
+  font-weight: 800;
+  margin-bottom: 6px; }
+  #elemental-sub { text-align: center;
+  font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  color: var(--muted);
+  margin-bottom: 14px; }
+  #mutation-title { text-align: center;
+  font-size: clamp(21.84px, 9.0257vw, 35.2px);
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 6px; }
+  #mutation-dna-balance { text-align: center;
+  font-size: clamp(13.92px, 5.7436vw, 22.4px);
+  margin: 4px 0 12px; }
+  .mutation-title { font-size: clamp(14.88px, 6.1538vw, 24px); font-weight: 700; }
+  .mutation-desc { font-size: clamp(12.88px, 5.3334vw, 20.8px); color: var(--text); margin-top: 2px; }
+  .mutation-cost { font-size: clamp(12.88px, 5.3334vw, 20.8px); margin-top: 2px; }
+  .mutation-buy { flex-shrink: 0;
+  font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  padding: 10px 16px; }
+  #hitroll-title { text-align: center;
+  font-size: clamp(21.84px, 9.0257vw, 35.2px);
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 6px; }
+  .hitroll-sub { text-align: center;
+  font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  color: var(--muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap; }
+  .hitroll-move-box { /* Full width (Tommy): the move textbox spans the whole popup width to
+     leave room for longer move info (flavor text under the Power/Cost
+     line). The #hitroll-sub flex wrapper stretches it. */
+  flex: 1 1 100%;
+  /* White border (Tommy): the move textbox wears a neutral white border
+     instead of the combat move boxes' blue. */
+  border: 1px solid #fff;
+  background: var(--panel-2);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: clamp(14.88px, 6.1538vw, 24px);
+  font-weight: 600;
+  color: var(--text); }
+  .hitroll-move-box .mt { display: block; font-size: clamp(12.88px, 5.3334vw, 20.8px); color: var(--muted); margin-top: 5px; }
+  .hitroll-move-box .mv-flavor { display: block;
+  margin-top: 6px;
+  font-size: clamp(10.88px, 4.5128vw, 17.6px);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--muted);
+  text-align: center; }
+  .hitroll-role { font-size: clamp(19.84px, 8.2051vw, 32px);
+  line-height: 1;
+  margin-bottom: 4px;
+  transform: translateY(calc(-100% - 26px));
+  pointer-events: none; }
+  .hitroll-arrow { position: absolute;
+  left: 50%;
+  top: 12px;
+  font-size: clamp(13.92px, 5.7436vw, 22.4px);
+  line-height: 1;
+  color: var(--gold, #f4c95d);
+  transform: translate(-50%, calc(-100% - 26px));
+  pointer-events: none; }
+  .dmg-preview-line { display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: clamp(12.88px, 5.3334vw, 20.8px);
+  color: var(--muted); }
+  .dmg-preview-line.dmg-final .dmg-preview-final { /* Red (Tommy): the final damage number stands out in danger red. */
+  color: var(--danger, #e06a6a);
+  font-weight: 800;
+  font-size: clamp(14.88px, 6.1538vw, 24px); }
+}
