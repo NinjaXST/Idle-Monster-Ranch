@@ -4377,3 +4377,64 @@ html, body {
 @media (min-aspect-ratio: 9/16) {
   body { display: flex; justify-content: center; }
 }
+
+/* ============================================================
+   Mobile menu shrink (Tommy): the main menu (title, buttons and
+   the settings / compendium / slot / dev views) renders TOO BIG on
+   phones. Everything below is scoped to #screen-menu so it ONLY
+   affects the menu — desktop layout is untouched. Phones get a
+   portrait-ish aspect ratio; desktop landscape windows (ratio
+   wider than 9:16) are excluded.
+   ============================================================ */
+@media (max-aspect-ratio: 9/16) {
+  /* Title lockup: 17.2cqw → ~70% frame width stays correct; lower the cap
+     and floor so MONSTERS/MUTATIONS take less vertical room. */
+  @supports (width: 1cqw) {
+    #menu-main .menu-title { font-size: clamp(40px, 17.2cqw, 64px); }
+    #menu-main .menu-title .mt-amp { font-size: clamp(22.4px, 9.63cqw, 36px); }
+  }
+  /* Main menu buttons: smaller text, less padding, tighter stack. */
+  #menu-main .menu-actions { max-width: 320px; }
+  #menu-main .menu-actions .btn {
+    font-size: clamp(16px, 7.6923vw, 24px);
+    padding: 8px 12px;
+    border-width: 2px;
+  }
+  #menu-main .menu-actions .btn:not(.primary) { margin-top: 8px; }
+
+  /* All menu headings (slots / settings / compendium / dev titles, h2, h3). */
+  #screen-menu .menu-title { font-size: clamp(22px, 11.1628vw, 40px); }
+  #screen-menu h2 { font-size: clamp(19px, 9.7436vw, 32px); }
+  #screen-menu h3 { font-size: clamp(16px, 8.7179vw, 26px); }
+  #screen-menu .small { font-size: clamp(13px, 6.6667vw, 20px); }
+
+  /* Menu buttons overall (Back, Dev Mode, Quick Start, …): the .btn.wide
+     class rule wins over plain .btn, so re-target .btn.wide here. */
+  #screen-menu .btn { font-size: clamp(14px, 7.1795vw, 22px); padding: 8px 12px; }
+  #screen-menu .btn.wide { font-size: clamp(14px, 7.1795vw, 22px); padding: 8px 12px; }
+
+  /* Red X close button in the compendium top bar. */
+  #screen-menu .close-x { width: 40px; height: 40px; font-size: clamp(13px, 6.6667vw, 20px); }
+
+  /* Compacted species/slot cards: smaller emoji tile + name text. */
+  #screen-menu .card { padding: 7px 10px; gap: 8px; }
+  #screen-menu .card .emoji { font-size: clamp(24px, 12.8205vw, 44px); width: 38px; height: 38px; }
+  #screen-menu .card .name { font-size: clamp(15px, 8.2051vw, 24px); }
+  #screen-menu .card .sub { font-size: clamp(13px, 7.1795vw, 20px); }
+  #screen-menu .card .actions .btn { font-size: clamp(13px, 7.1795vw, 20px); padding: 6px 10px; }
+
+  /* Settings: tighter rows, smaller switch + slider. */
+  #menu-settings .settings-row { max-width: 260px; margin-top: 10px; }
+  #menu-settings .settings-label { font-size: clamp(14px, 7.1795vw, 22px); }
+  #volume-slider { flex: 0 1 110px; }
+  .switch { width: 44px; height: 24px; }
+  .switch::after { width: 16px; height: 16px; }
+  .switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+  /* Compendium pinned top bar: slimmer band to match the smaller title. */
+  #menu-compendium .compendium-topbar {
+    top: -12px;
+    margin: -12px -14px 0;
+    padding: 22px 60px 4px;
+  }
+}
